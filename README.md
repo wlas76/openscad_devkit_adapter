@@ -4,7 +4,7 @@ A parametric OpenSCAD project for a 3D-printable, modular mounting system that h
 
 ## Project concept
 
-The first component will be a base plate that can be held in the vise and provides a mount for the IQ² Development iqInterface, the largest device in the planned setup. Separate adapters will hold the remaining modules. The adapters are intended to plug into one another in a stack; the geometry, locking method, order and number of stacked modules have yet to be determined.
+The first component is a vise-mounted base plate for the IQ² Development iqInterface, the largest device in the planned setup. Separate adapters will hold the remaining modules. The adapters are intended to plug into one another in a stack; the geometry, locking method, order and number of stacked modules have yet to be determined.
 
 The planned equipment is:
 
@@ -38,7 +38,7 @@ The make, model, size, mounting features, connectors and cooling requirements ha
 
 ## Design and printing approach
 
-All dimensions will be expressed in millimeters, with important dimensions and clearances exposed as OpenSCAD parameters. The default target printer is the Bambu Lab X2D. Material, nozzle, layer height, process profile and print orientation remain to be chosen and recorded for each part.
+All dimensions are expressed in millimeters, with important dimensions and clearances exposed as OpenSCAD parameters. The default target printer is the Bambu Lab X2D. The current base and fit coupons use the orientation documented below; material, nozzle, layer height and process profile remain to be selected and recorded.
 
 Select a stable print orientation before finalizing geometry. Prefer support-free features, avoid unsupported roofs over critical fit surfaces, and inspect overhangs, bridges, mounting features and holes in the slicer preview. Where fit is uncertain, print a small coupon or short test section first and adjust the relevant clearance based on the actual material and print orientation.
 
@@ -50,7 +50,7 @@ The local `private/` directory contains source photographs, a raw STL and manufa
 
 If a scan is used, first create a dimensioned schematic from measured features. Use the scan only for visual comparison and alignment, not directly as construction geometry, a Boolean operand, a projection, an offset or a mating surface. Verify the schematic against both the scan and the physical device.
 
-Before modeling the base plate, establish:
+Before finalizing the assembly and its fit, establish:
 
 - Vise clamping depth, intended orientation and any remaining details needed to verify the schematic against the physical vise.
 - iqInterface mounting features, exact connector positions and cable clearances.
@@ -60,7 +60,11 @@ Before modeling the base plate, establish:
 
 ## Current status
 
-The repository contains a preliminary schematic vise reference and a U-shaped base-plate fit prototype. No physical fit test or slicer validation has been completed yet.
+The iqInterface mounting plate is largely designed as a U-shaped fit prototype. It includes the four vise-slot feet, the recessed front area, DIN-rail mounting holes and cable-tie strips. The schematic vise, rail and iqInterface references are assembled for layout. The current design remains provisional until it has been printed, fitted and inspected; no physical fit test or slicer validation has been reported.
+
+**Still to design:** the connection from this plate to the next stackable plate. Its position, geometry, locking method, assembly direction and clearances have not been chosen. The J-Link plate remains an empty placeholder; its mounting features and the power-supply adapter are also future work. Preserve access to connectors, cables, the vise and the cable-tie strips when designing the connection.
+
+The full base and foot coupon have been rendered with OpenSCAD. The exported foot-coupon STL was checked as one connected closed mesh with no non-manifold edges. These digital checks do not verify physical fit, load capacity, bonding or support removal. The remaining fit, mounting, material and slicer checks are described below.
 
 ## Model organization and assembly
 
@@ -90,6 +94,8 @@ The top bridges the vise and two side walls descend to its base. Each wall has t
 The top is 8 mm thick and its underside is at Z=50 mm, 2 mm above the schematic's provisional spindle support. Jaw heights, support height, spindle movement, access to the vise and the required device clearance are unverified. Confirm the full vise travel and physical clearance before relying on this layout; this plate currently covers the space above the jaws.
 
 The entire top and both side walls stop 45 mm from the fixed-jaw end; the two front slot inserts extend into that region. Both rear side wall sections and all four inserts remain. The depth is provisional, not a measurement; adjust `cutout_depth` in `base_plate()` if needed.
+
+[`models/plates/feet_fit_coupon.scad`](models/plates/feet_fit_coupon.scad) recreates the two feet on one side and their connecting side-wall section using the base model's dimensions. The printable [STL](output/fit/feet_fit_coupon.stl) uses the current default parameters. The curved transition above the front foot is omitted; the mating surfaces and spacing follow the base model. The default coupon is approximately 10.8 × 20 × 131.2 mm in its print orientation, with negative assembly Y upward as on the full base. Print the coupon in the actual material and process settings; the X2D is the target, but material, nozzle, layer height and profile are not selected yet. Its narrow rear-end contact area may require a brim. Inspect the first layers, rounded ends, any supports and fit surfaces in Bambu Studio before printing. Remove any support residue and test the coupon dry in both front and rear slots on each side before bonding. Check both insert dimensions, depth and alignment; adjust the matching parameters in both the base and coupon if needed. This single-side coupon cannot verify all four slots simultaneously or validate strength.
 
 The U-profile uses 2 mm rounded rear outer plan corners, 5 mm convex rounding on the two longitudinal upper edges, and 5 mm concave inside transitions between the side walls and top. The front vertical outside corners are square. Each front insert has a 10 mm radius transition from its exposed top into the wall. The portion inside each slot is unchanged to preserve its nominal fit. Confirm the remaining guide clearance against the physical vise. Inspect first layers, rounded transitions and overhangs in Bambu Studio.
 
