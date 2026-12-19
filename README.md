@@ -10,7 +10,7 @@ The planned equipment is:
 
 | Equipment | Planned mounting | Status |
 | --- | --- | --- |
-| IQ² Development iqInterface IO-Link Master/Device | Integrated into the vise-mounted base plate | Device and mounting dimensions need measurement |
+| IQ² Development iqInterface IO-Link Master/Device | DIN rail on the vise-mounted base plate | Housing measured; connectors and mounting need measurement |
 | SEGGER J-Link PLUS Classic | Separate stackable adapter | Overall manufacturer dimensions available; detailed fit needs measurement |
 | 24 V power supply | Separate stackable adapter | Model, dimensions and mounting details not yet specified |
 
@@ -20,7 +20,7 @@ The planned equipment is:
 
 The iqInterface supports IO-Link Master and Device operation. Its manufacturer lists an aluminium housing with a net weight of approximately 305 g. The device has separate M12 Master and Device connections, a power and I/O connector, and USB, Ethernet and SUB-D interfaces. The manufacturer also describes wall and DIN rail mounting options. The mount must leave the required connectors, plugs and cable bends accessible.
 
-The available manufacturer datasheet shows the device and its connections, but does not provide a dimensioned housing drawing or mounting-hole dimensions. No manufacturer housing CAD model was found during the initial search. Measure the actual device and mounting features before defining the base plate. The iqInterface is a different product from the smaller iqLink.
+The available manufacturer datasheet shows the device and its connections, but does not provide a dimensioned housing drawing or mounting-hole dimensions. No manufacturer housing CAD model was found during the initial search. The user supplied housing dimensions; the actual mounting features still need measurement. The iqInterface is a different product from the smaller iqLink.
 
 Sources: [manufacturer product page](https://iq2-development.de/en/products/hardware/iqinterface), [iqInterface datasheet, version 1.2](https://iq2-development.de/media/pages/produkte/hardware/iqinterface/25f910cc0f-1677590750/datenblatt-iqinterface-deutsch-version-v1.2-stand-03-2020-1.pdf), and [connection overview](https://iqinterface.readthedocs.io/en/stable/iqconnection.html).
 
@@ -42,7 +42,7 @@ All dimensions will be expressed in millimeters, with important dimensions and c
 
 Select a stable print orientation before finalizing geometry. Prefer support-free features, avoid unsupported roofs over critical fit surfaces, and inspect overhangs, bridges, mounting features and holes in the slicer preview. Where fit is uncertain, print a small coupon or short test section first and adjust the relevant clearance based on the actual material and print orientation.
 
-The vise interface and the stackable connection have not yet been designed or tested. The parts should be treated as fit prototypes; no load rating, strength, thermal suitability or long-term durability has been established. A successful render or mesh check does not replace physical testing.
+The preliminary vise interface has not been physically tested, and the stackable connection has not yet been designed. The parts should be treated as fit prototypes; no load rating, strength, thermal suitability or long-term durability has been established. A successful render or mesh check does not replace physical testing.
 
 ## Reference material and measurements
 
@@ -53,25 +53,57 @@ If a scan is used, first create a dimensioned schematic from measured features. 
 Before modeling the base plate, establish:
 
 - Vise clamping depth, intended orientation and any remaining details needed to verify the schematic against the physical vise.
-- iqInterface body dimensions, existing mounting features, connector positions and cable clearances.
+- iqInterface mounting features, exact connector positions and cable clearances.
 - The desired stack direction, number of adapters, available space and requirements for insertion, retention and removal.
 - J-Link Classic case dimensions and profile, plus USB and target cable clearance.
 - The power supply model, dimensions, mounting arrangement and ventilation needs.
 
 ## Current status
 
-The repository contains a preliminary schematic vise reference. No adapter model, printable adapter mesh, physical fit test or slicer validation has been completed yet.
+The repository contains a preliminary schematic vise reference and a U-shaped base-plate fit prototype. No physical fit test or slicer validation has been completed yet.
 
 ## Model organization and assembly
 
-Open [`assembly.scad`](assembly.scad) for the combined layout. It imports named modules with `use`, so the standalone geometry in a reference file is not automatically added to the assembly. Edit the `show_*` switches and the position and rotation vectors in the assembly to arrange references. The default view contains only the vise; other placements are not yet established. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
+Open [`assembly.scad`](assembly.scad) for the combined layout. It imports named modules with `use`, so the standalone geometry in a reference file is not automatically added to the assembly. Edit the `show_*` switches and the position and rotation vectors in the assembly to arrange references. The default view contains the vise, preliminary base, rail and schematic iqInterface. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
 
 - [`models/vise_reference.scad`](models/vise_reference.scad): schematic vise reference; its geometry and assumptions are described below.
 - [`models/jlink_reference.scad`](models/jlink_reference.scad): a 100 × 53 × 27 mm bounding box for the J-Link PLUS Classic. The case profile, connectors and cable clearances are not modeled; the box is for planning, not a fit surface.
-- [`models/iqinterface_reference.scad`](models/iqinterface_reference.scad): a parameterized bounding-box module. Measure the device and enter all three positive dimensions in `iqinterface_size` before enabling it. The origin of both device boxes is their lower corner, and the dimensions map to local X, Y and Z before rotation.
-- [`models/plates/base_plate.scad`](models/plates/base_plate.scad) and [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): empty modules reserved for separately designed printable plates. Enabling them currently adds no geometry. Additional plates can follow the same pattern and be imported into the assembly.
+- [`models/din_rail_reference.scad`](models/din_rail_reference.scad): a schematic 52 mm long metal TH 35/7.5 rail, centered crosswise on the base plate in the assembly; see the rail notes below.
+- [`models/iqinterface_reference.scad`](models/iqinterface_reference.scad): a schematic housing and connector markers using the user-measured 125 × 70 × 40 mm housing dimensions. The origin is at the center of the underside; length runs along local Y and width along local X. Connector details and rail mounting remain provisional.
+- [`models/plates/base_plate.scad`](models/plates/base_plate.scad): preliminary U-shaped base with four slot inserts and a fit coupon; see the printing notes below.
+- [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): empty module reserved for a separately designed printable plate. Additional plates can follow the same pattern and be imported into the assembly.
 
-The reference boxes are simplified visual aids, not printable models or substitutes for measuring mounting features. Plate geometry, stack connections, orientations and printing settings remain to be designed and verified. When individual plates exist, render and export each plate separately, with its own print orientation and fit checks.
+The device references are simplified visual aids, not printable models or substitutes for measuring mounting features. Device mounting and stack connections remain to be designed and verified.
+
+### iqInterface reference
+
+The measured 125 × 70 × 40 mm housing is shown with its long axis perpendicular to the rail and rotated 180 degrees about the vertical axis from the reference file's default orientation. Its front short edge is aligned with the front edge of the U-profile top; its rear end projects 28.2 mm beyond the back of the U-profile. The rail center is positioned 35 mm along Y from the M12 Master socket center, toward the middle of the housing, according to the user's measurement. The housing center is consequently 3.5 mm behind the rail center. The user measured 7.9 mm from the rail's flat mounting surface to the housing back. The reference places the back at that height; with the nominal 7.5 mm rail height, this leaves a 0.4 mm gap above its outermost lips. The actual DIN-rail adapter and its engagement are not modeled, and connector locations remain provisional. Do not use this schematic to establish clearances or attachment. Check connector access, cable bends and the vise handle after measurement.
+
+The [manufacturer's datasheet](https://iq2-development.de/media/pages/produkte/hardware/iqinterface/c47d1b308d-1677590750/datenblatt-iqinterface-deutsch-version-v1.2-stand-03-2020-1.pdf) identifies M12 Master and Device connections, power/I/O, Ethernet, SUB-D and USB. The user's photographs show the M12 ports, power/I/O connector, SUB-D plug and USB-B socket; their exact positions and shapes remain schematic. Ethernet is disabled by default because it is not visible in these photographs and configurations vary; enable `show_ethernet` in the reference module only if the physical unit has it. No cable or mating plug clearance is represented. The datasheet does not provide a dimensioned housing drawing. Measure the actual ports and mounting hardware before using them for fit or attachment design.
+
+The user measured 24 mm from the nearest short housing edge to the center of each M12 Device and Master connector, along the housing length. These measurements are modeled as `device_m12_end_distance` and `master_m12_end_distance`; the connector heights remain provisional.
+
+### Base plate fit prototype
+
+The top bridges the vise and two side walls descend to its base. Each wall has two separate rounded inserts for the four slots. Defaults assume the symmetrical 12 × 59.5 mm slots in the schematic: each insert is 10.8 × 58.3 mm, giving 0.6 mm nominal adhesive clearance per side and end, with 8 mm insertion into the assumed 10 mm base. The side walls rest on the base around the slots. Verify slot positions, ends and actual dimensions before bonding; slot symmetry is not yet confirmed. The adhesive and bond strength are untested; follow the chosen adhesive's instructions and test on the actual metal and printed material. No load rating is established.
+
+The top is 8 mm thick and its underside is at Z=50 mm, 2 mm above the schematic's provisional spindle support. Jaw heights, support height, spindle movement, access to the vise and the required device clearance are unverified. Confirm the full vise travel and physical clearance before relying on this layout; this plate currently covers the space above the jaws.
+
+The entire top and both side walls stop 45 mm from the fixed-jaw end; the two front slot inserts extend into that region. Both rear side wall sections and all four inserts remain. The depth is provisional, not a measurement; adjust `cutout_depth` in `base_plate()` if needed.
+
+Both front inserts rise to 3 mm below the top of the schematic's raised guide. With the assumed 10 mm base and 13 mm guide height, their top is Z=20 mm: 10 mm above the base surface. The guide height and its reference surface must be verified on the physical vise. The rear inserts remain flush with the base surface.
+
+At the spindle end the top and side walls extend to the rear edge of the schematic vise base (Y = 76.2 mm with the default 152.4 mm base length). The spindle and handle extend beyond this edge. Check their actual dimensions and movement before relying on the fit.
+
+### DIN rail reference
+
+The assembly places a separate, simplified metal rail reference across the plate, centered along X and positioned along Y relative to the M12 Master socket. The rail is 52 mm long along X. The TH 35/7.5 reference profile uses 35 mm overall width, 7.5 mm height, 27 mm web width and 1 mm sheet thickness, based on the [Phoenix Contact NS 35/7.5 dimensional drawing](https://www.phoenixcontact.com/en-us/products/din-rail-ns-35-75-perf-1000mm-0807012?type=pdf). Bend radii are simplified. Two 15 × 6.2 mm slots at 25 mm pitch illustrate the cited manufacturer's perforation, but their phase relative to the ends of the user's cut piece is unknown and may differ. Measure the actual rail, holes and intended cut position before using the reference for locating fasteners.
+
+The rail is visually positioned on the plate only; screws and mounting holes have not yet been designed. The top is currently 8 mm thick and is too thin for a 9.1 mm deep blind hole for the user's 8.1 mm long ruthex M4 inserts. Decide the fastening and any local or overall thickening before designing those holes. The assembly's `rail_position` must be updated if the plate dimensions or top height change. The metal rail model is a reference and is not intended for FDM printing.
+
+The standalone base file defaults to `export_mode="print"`: its broad top face is on the build plate and the side walls and inserts rise above it. **The current geometry is not support-free:** the lowered side walls leave each front insert projecting about 45 mm horizontally from the remaining side wall, high above the build plate. Do not print the complete part as-is without resolving this unsupported geometry; a split design or carefully planned supports would be needed. Supports would contact insert fit surfaces and require careful removal and fit checks. `export_mode="assembly"` uses the vise coordinates, and `export_mode="coupon"` produces one insert on a thin pad. Use the OpenSCAD CLI to render each desired mode before STL export.
+
+Target printer: Bambu Lab X2D. Material, nozzle, layer height and process profile are not selected; record the actual choices before printing. Print the coupon first using the intended settings. Test it in all four clean slots without adhesive, check insertion depth and movement, then adjust `default_glue_clearance` based on the actual fit and adhesive requirements. A single coupon cannot verify the alignment of all four inserts; check the full prototype dry before bonding. In Bambu Studio preview inspect the first layer, wall continuity, insert perimeters, the transitions at each insert and any overhangs or bridges. Physical fit and bond strength remain unverified.
 
 ### Vise scan inspection
 
