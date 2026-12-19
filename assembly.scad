@@ -35,6 +35,6 @@ if (show_iqinterface)
                               master_m12_end_distance=master_m12_end_distance);
 if (show_jlink)
     translate(jlink_position) rotate(jlink_rotation) jlink_reference();
-if (show_base_plate) color("#d89042", 0.65) base_plate();
+if (show_base_plate) color("#d89042", 0.65) base_plate(rail_hole_y=rail_position[1]);
 if (show_jlink_plate) jlink_plate();
 if (show_din_rail) translate(rail_position) color("#b9bdc1") din_rail_reference();
