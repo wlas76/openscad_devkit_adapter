@@ -62,6 +62,17 @@ Before modeling the base plate, establish:
 
 The repository contains a preliminary schematic vise reference. No adapter model, printable adapter mesh, physical fit test or slicer validation has been completed yet.
 
+## Model organization and assembly
+
+Open [`assembly.scad`](assembly.scad) for the combined layout. It imports named modules with `use`, so the standalone geometry in a reference file is not automatically added to the assembly. Edit the `show_*` switches and the position and rotation vectors in the assembly to arrange references. The default view contains only the vise; other placements are not yet established. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
+
+- [`models/vise_reference.scad`](models/vise_reference.scad): schematic vise reference; its geometry and assumptions are described below.
+- [`models/jlink_reference.scad`](models/jlink_reference.scad): a 100 × 53 × 27 mm bounding box for the J-Link PLUS Classic. The case profile, connectors and cable clearances are not modeled; the box is for planning, not a fit surface.
+- [`models/iqinterface_reference.scad`](models/iqinterface_reference.scad): a parameterized bounding-box module. Measure the device and enter all three positive dimensions in `iqinterface_size` before enabling it. The origin of both device boxes is their lower corner, and the dimensions map to local X, Y and Z before rotation.
+- [`models/plates/base_plate.scad`](models/plates/base_plate.scad) and [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): empty modules reserved for separately designed printable plates. Enabling them currently adds no geometry. Additional plates can follow the same pattern and be imported into the assembly.
+
+The reference boxes are simplified visual aids, not printable models or substitutes for measuring mounting features. Plate geometry, stack connections, orientations and printing settings remain to be designed and verified. When individual plates exist, render and export each plate separately, with its own print orientation and fit checks.
+
 ### Vise scan inspection
 
 The local raw STL contains the vise, spindle, handle and an object between the jaws. Its coordinate axes are tilted relative to the vise, and the raw bounding box includes all of these elements; it is not a measurement of the jaw or base. The three local photos help identify the jaws, the slotted base and spindle, but do not establish a physical scale or hidden dimensions. A local `private/vise_scan_analysis.md` records the inspection and limitations. The user subsequently supplied several physical measurements; scan scale, assumed slot symmetry and other unmeasured features still require verification before fit-critical design.
