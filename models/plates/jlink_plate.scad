@@ -2,12 +2,10 @@
 // Assembly origin: center of the lower roof at the wall contact plane.
 use <base_plate.scad>
 use <stack_dovetail.scad>
-use <../jlink_reference.scad>
 use <../iqinterface_reference.scad>
 
 export_mode = "print";
 material_part = "both"; // [both,body,windows]
-default_strap_y = 15;
 // Replace the schematic diameter with the largest measured cable coupling.
 m12_cable_diameter = iqinterface_m12_diameter();
 m12_extra_y = 0.50;
@@ -19,9 +17,11 @@ usb_depth_reduction = 5; // Relative to the full M12 slot length.
 usb_slot_depth = m12_opening_size()[0]-usb_depth_reduction; // Includes the rounded end.
 usb_slot_height = m12_opening_size()[1];
 usb_window_width = 5;
+tie_strip_thickness = upper_strip_thickness();
+tie_strip_attachment_width = upper_strip_attachment_width();
 
-function jlink_deck_z() = 60;
-function jlink_profile_length() = base_plate_rear_y()-base_plate_front_y();
+function jlink_deck_z() = upper_profile_height();
+function jlink_profile_length() = upper_profile_length();
 
 function m12_opening_size() =
     assert(m12_cable_diameter > 0 && m12_extra_z >= 0 && m12_extra_y > m12_extra_z,
@@ -63,11 +63,11 @@ module usb_profile(border=0) {
         translate([0,y]) circle(r=radius+border,$fn=96);
 }
 
-module usb_cutout() {
+module usb_cutout(border) {
     overrun = 0.02;
     rotate([0,90,0])
         linear_extrude(height=base_plate_wall_thickness()+2*overrun,center=true)
-            usb_profile(usb_window_width);
+            usb_profile(border);
 }
 
 // Clip only the clear rim to the R2 corner. Keep the two arms open at the rear.
@@ -94,34 +94,41 @@ module with_access_windows(part,center=[0,0,0],minimum_wall=1.2,extension_y=0,us
            "Unsupported material_part");
     assert(m12_window_width >= minimum_wall, "Clear band is too narrow");
     assert(extension_y >= 0, "Window end must leave the full clear band around the M12 slot");
-    if (part != "windows")
-        color("#3b7ea1") difference() {
+    // A single STL has no material boundaries. Cut only the open passages to avoid
+    // coincident internal faces when OpenSCAD tessellates the combined solid.
+    if (part == "both" && !$preview) {
+        difference() {
             children();
-            translate(center) m12_cutout(m12_window_width,extension_y);
-            if (!is_undef(usb_center)) translate(usb_center) usb_cutout();
+            translate(center) m12_cutout();
+            if (!is_undef(usb_center)) translate(usb_center) usb_cutout(0);
         }
-    if (part != "body")
-        color([0.60,0.93,1,0.58]) {
-            translate(center) m12_window(extension_y);
-            if (!is_undef(usb_center)) translate(usb_center) usb_window();
-        }
+    } else {
+        if (part != "windows")
+            color("#3b7ea1") difference() {
+                children();
+                translate(center) m12_cutout(m12_window_width,extension_y);
+                if (!is_undef(usb_center)) translate(usb_center) usb_cutout(usb_window_width);
+            }
+        if (part != "body")
+            color([0.60,0.93,1,0.58]) {
+                translate(center) m12_window(extension_y);
+                if (!is_undef(usb_center)) translate(usb_center) usb_window();
+            }
+    }
 }
 
 module jlink_plate(height=jlink_deck_z(), profile_length=jlink_profile_length(),
-                   strap_x=31, strap_y=default_strap_y, strap_slot=[3,6],
-                   device_width=jlink_classic_size()[1], minimum_wall=1.2,
+                   minimum_wall=1.2,
                    slide_clearance_x=dovetail_clearance_x(), slide_clearance_z=dovetail_clearance_z(),
                    master_y=iqinterface_master_y(), device_y=iqinterface_device_y(),
                    port_z=iqinterface_rail_gap()+iqinterface_m12_z(), part=material_part,
                    rs232_front_y=iqinterface_rs232_front_y(),
-                   usb_y=iqinterface_usb_y(), usb_z=iqinterface_rail_gap()+iqinterface_usb_z()) {
-    roof_thickness = base_plate_roof_thickness();
-    side_height = height-roof_thickness;
-    wall_inner_x = base_plate_wall_center_x()-base_plate_wall_thickness()/2;
+                   usb_y=iqinterface_usb_y(), usb_z=iqinterface_rail_gap()+iqinterface_usb_z(),
+                   include_tie_strips=true) {
+    side_height = height-base_plate_roof_thickness();
     window = m12_window_base_size();
     window_end_y = rs232_front_y-rs232_window_gap;
     extension_y = window_end_y-(master_y+window[0]/2);
-    eps = 0.02;
     assert(side_height > 0 && minimum_wall > 0);
     assert(rs232_window_gap >= 0, "RS-232 window gap must be nonnegative");
     assert(port_z-window[1]/2 >= dovetail_height()+slide_clearance_z+minimum_wall &&
@@ -146,40 +153,46 @@ module jlink_plate(height=jlink_deck_z(), profile_length=jlink_profile_length(),
     assert(usb_z-usb_outer_radius >= dovetail_height()+slide_clearance_z+minimum_wall &&
            usb_z+usb_outer_radius <= side_height-base_plate_inner_transition_radius()-minimum_wall,
            "USB window must clear the dovetail groove and roof fillet");
-    assert(device_width > 0 && strap_slot[0] > 0 && strap_slot[1] >= strap_slot[0] &&
-           strap_x-strap_slot[0]/2 >= device_width/2+minimum_wall &&
-           strap_x+strap_slot[0]/2 <= wall_inner_x-minimum_wall &&
-           2*strap_y >= strap_slot[1]+minimum_wall &&
-           strap_y+strap_slot[1]/2+minimum_wall < profile_length/2,
-           "Strap slots must clear the housing, side walls and roof ends");
+
+    // Center both strips between the groove cap and the lower of the two clear regions.
+    groove_top = dovetail_height()+slide_clearance_z;
+    window_bottom = min(port_z-window[1]/2,usb_z-usb_outer_radius);
+    strip_gap = (window_bottom-groove_top-tie_strip_thickness)/2;
+    assert(!include_tie_strips || strip_gap >= minimum_wall,
+           "Cable-tie strips must clear the grooves and both windows");
 
     // The Device slot stays opaque. Only the USB notch gets a clear rim on this side.
     master_center = [base_plate_wall_center_x(),master_y-profile_length/2,port_z];
     device_center = [-base_plate_wall_center_x(),device_y-profile_length/2,port_z];
     usb_center = [-base_plate_wall_center_x(),profile_length/2,usb_z];
     with_access_windows(part,master_center,minimum_wall,extension_y,usb_center)
-        difference() {
-            base_u_profile(-profile_length/2,profile_length/2,0,side_height);
-            translate(device_center) m12_cutout();
-            stack_dovetail_grooves(-profile_length/2,profile_length/2,
-                                  base_plate_wall_center_x(),base_plate_wall_thickness(),
-                                  base_plate_outer_corner_radius(),slide_clearance_x,slide_clearance_z);
-            for (x = [-strap_x,strap_x], y = [-strap_y,strap_y])
-                translate([x,y,side_height-eps])
-                    linear_extrude(height=roof_thickness+2*eps)
-                        hull() for (end = [-1,1])
-                            translate([0,end*(strap_slot[1]-strap_slot[0])/2])
-                                circle(d=strap_slot[0],$fn=32);
+        union() {
+            difference() {
+                upper_u_profile(height,profile_length,strip_bottom_z=groove_top+strip_gap,
+                                strip_thickness=tie_strip_thickness,attachment_width=tie_strip_attachment_width,
+                                include_tie_strips=include_tie_strips,minimum_wall=minimum_wall,
+                                slide_clearance_x=slide_clearance_x,slide_clearance_z=slide_clearance_z);
+                translate(device_center) m12_cutout();
+            }
+            // The power supply bracket seats on the deck, with the rails inside its grooves.
+            translate([0,0,height])
+                stack_dovetail_rails(-profile_length/2,profile_length/2,
+                                     base_plate_wall_center_x(),base_plate_wall_thickness(),
+                                     base_plate_outer_corner_radius());
         }
 }
 
 assert(export_mode == "print" || export_mode == "assembly" ||
-       export_mode == "strap_coupon" || export_mode == "m12_coupon" ||
-       export_mode == "usb_coupon", "Unsupported export_mode");
+       export_mode == "m12_coupon" || export_mode == "usb_coupon" ||
+       export_mode == "tie_coupon", "Unsupported export_mode");
 if (export_mode == "assembly") jlink_plate();
 // The square front face goes on the build plate and positive assembly Y grows upward.
 if (export_mode == "print")
     translate([0,0,jlink_profile_length()/2]) rotate([90,0,0]) jlink_plate();
+if (export_mode == "tie_coupon")
+    translate([0,tie_strip_thickness,0]) rotate([90,0,0])
+        cable_tie_strip(length=25,thickness=tie_strip_thickness,slot_count=1,
+                        attachment_width=tie_strip_attachment_width);
 if (export_mode == "m12_coupon") {
     rim = 4;
     size = m12_window_base_size() + [2*rim,2*rim];
@@ -196,15 +209,9 @@ if (export_mode == "usb_coupon") {
     center_z = iqinterface_rail_gap()+iqinterface_usb_z();
     translate([base_plate_wall_center_x(),center_z,depth-rear]) rotate([90,0,0])
         intersection() {
-            jlink_plate();
+            // Keep the USB test section free of a partial strip along its lower edge.
+            jlink_plate(include_tie_strips=false);
             translate([-base_plate_wall_center_x(),rear-depth/2+0.5,center_z])
                 cube([base_plate_wall_thickness()+1,depth+1,height],center=true);
         }
 }
-if (export_mode == "strap_coupon")
-    translate([0,jlink_deck_z(),6-default_strap_y]) rotate([90,0,0])
-        intersection() {
-            jlink_plate(part="body");
-            translate([-36,default_strap_y-6,jlink_deck_z()-base_plate_roof_thickness()])
-                cube([72,12,base_plate_roof_thickness()]);
-        }

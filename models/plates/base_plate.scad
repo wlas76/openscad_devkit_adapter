@@ -56,7 +56,7 @@ module base_profile_outline(front_y,rear_y,width,radius=base_plate_outer_corner_
         }
 }
 
-// Shared shell for the two brackets. Negative Y faces the fixed jaw.
+// Shared shell for all brackets. Negative Y faces the fixed jaw.
 module base_u_profile(
     front_y, rear_y, bottom_z, side_height,
     wall_center_x=base_plate_wall_center_x(), side_width=base_plate_wall_thickness(),
@@ -100,7 +100,7 @@ module base_u_profile(
     }
 }
 
-// Local X is strip width, local Y runs along the strip; -Y is the print direction.
+// Local X is strip width. Print along -Y on the base and +Y on the upper bracket.
 module cable_tie_strip(length, thickness=8, slot_width=default_tie_slot_width,
                        slot_length=12, slot_count=6, end_margin=4, wall=2,
                        attachment_width=5, inner_margin=0, end_radius=2) {
@@ -137,6 +137,49 @@ module cable_tie_strip(length, thickness=8, slot_width=default_tie_slot_width,
                             translate([0,y]) circle(d=slot_width, $fn=48);
                         translate([0,-slot_length/2]) square([slot_width/2,slot_length]);
                     }
+    }
+}
+
+// Upper brackets share the same blank before device-specific openings are cut.
+function upper_profile_height() = 60;
+function upper_profile_length() = base_plate_rear_y()-base_plate_front_y();
+function upper_strip_bottom_z() = 4.6;
+function upper_strip_thickness() = 8;
+function upper_strip_attachment_width() = 5;
+
+module upper_u_profile(height=upper_profile_height(), profile_length=upper_profile_length(),
+                       strip_bottom_z=upper_strip_bottom_z(), strip_thickness=upper_strip_thickness(),
+                       attachment_width=upper_strip_attachment_width(), include_tie_strips=true,
+                       slide_clearance_x=dovetail_clearance_x(), slide_clearance_z=dovetail_clearance_z(),
+                       minimum_wall=1.2) {
+    wall_x = base_plate_wall_center_x();
+    wall_width = base_plate_wall_thickness();
+    rear_radius = base_plate_outer_corner_radius();
+    side_height = height-base_plate_roof_thickness();
+    front = -profile_length/2;
+    rear = profile_length/2;
+    groove_top = dovetail_height()+slide_clearance_z;
+    assert(minimum_wall > 0 && side_height >= groove_top+minimum_wall,
+           "Upper walls must extend above the dovetail grooves");
+    if (include_tie_strips) {
+        assert(strip_thickness > 0 && strip_bottom_z >= groove_top+minimum_wall &&
+               strip_bottom_z+strip_thickness <= side_height,
+               "Cable-tie strips must fit between the groove caps and deck");
+        assert(attachment_width > rear_radius && attachment_width <= wall_width,
+               "Strip roots must overlap the rounded rear wall without entering the housing");
+    }
+    difference() {
+        union() {
+            base_u_profile(front,rear,0,side_height);
+            if (include_tie_strips)
+                for (s = [-1,1])
+                    scale([s,1,1])
+                        translate([wall_x+wall_width/2-attachment_width,front,strip_bottom_z])
+                            cable_tie_strip(profile_length,thickness=strip_thickness,
+                                            attachment_width=attachment_width);
+        }
+        stack_dovetail_grooves(front,rear,wall_x,wall_width,rear_radius,
+                               slide_clearance_x,slide_clearance_z);
     }
 }
 
