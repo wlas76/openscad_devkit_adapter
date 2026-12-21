@@ -1,6 +1,8 @@
 // Two-foot fit coupon, matching the slot inserts of the current base plate.
 // Print orientation matches the full base: negative assembly Y points upward.
 // Millimeters. This coupon does not validate strength or the other side's alignment.
+use <base_plate.scad>
+
 export_mode = "print"; // "print" or "assembly"
 vise_width = 136.7;
 vise_length = 152.4;
@@ -9,7 +11,7 @@ slot_width = 12;
 slot_length = 59.5;
 slot_side_margin = 8;
 slot_end_margin = 10;
-glue_clearance = 0.6;
+glue_clearance = vise_foot_glue_clearance();
 insertion_depth = 8;
 guide_height = 13;
 front_insert_top_clearance = 3;
@@ -24,7 +26,7 @@ foot_length = slot_length - 2*glue_clearance;
 coupon_end_y = slot_y + foot_length/2;
 coupon_bottom_z = vise_base_thickness - insertion_depth;
 coupon_top_z = vise_base_thickness + guide_height - front_insert_top_clearance + transition_allowance;
-profile_start_y = -coupon_end_y + cutout_depth;
+profile_start_y = base_plate_front_y(vise_length, slot_end_margin, cutout_depth=cutout_depth);
 
 assert(export_mode == "print" || export_mode == "assembly", "Unsupported export mode");
 assert(glue_clearance > 0 && foot_width > 0 && foot_length >= foot_width);
@@ -35,14 +37,11 @@ assert(transition_allowance > 0 && overlap > 0 && cutout_depth > 0 && profile_st
 assert(profile_start_y < -slot_y+foot_length/2, "Bridge must overlap the front foot");
 
 module feet_fit_coupon() {
-    module foot(height) {
-        hull() for (y = [-(foot_length-foot_width)/2, (foot_length-foot_width)/2])
-            translate([0,y,0]) cylinder(d=foot_width, h=height, $fn=64);
-    }
     union() {
         for (y = [-slot_y, slot_y])
             translate([slot_x,y,coupon_bottom_z])
-                foot(y < 0 ? insertion_depth + guide_height - front_insert_top_clearance : insertion_depth + overlap);
+                vise_slot_foot(foot_width, foot_length,
+                    y < 0 ? insertion_depth+guide_height-front_insert_top_clearance : insertion_depth+overlap);
         // A straight cut of the side wall; the upper curved transition is omitted.
         translate([slot_x-foot_width/2, profile_start_y, vise_base_thickness])
             cube([foot_width, coupon_end_y-profile_start_y, coupon_top_z-vise_base_thickness]);

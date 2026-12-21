@@ -9,24 +9,34 @@ use <models/plates/jlink_plate.scad>
 
 show_vise = true;
 show_iqinterface = true; // Schematic ports and unverified rail mounting.
-show_jlink = false;
+show_jlink = true;
 show_base_plate = true; // Preliminary fit prototype.
-show_jlink_plate = false; // Empty until designed.
+show_jlink_plate = true;
 show_din_rail = true; // Schematic metal rail; mounting is not yet designed.
+show_jlink_cable_clearance = false; // Approximate plug and cable exit envelopes.
+stack_lift = 0; // Raise the upper bracket and J-Link together for an exploded view.
+stack_slide = 0; // Pull the upper bracket toward the jaws to show the slide.
 
 // Reference positions and rotations are layout inputs, not verified placements.
 // Match the front edge of the default U-profile top, opposite its rear vise edge.
-profile_front_y = -(152.4/2 - 10 - 0.6) + 45;
-master_m12_end_distance = 24; // User-measured along the housing length.
+profile_front_y = base_plate_front_y();
+stack_position = base_plate_stack_position(front_y=profile_front_y);
+master_m12_end_distance = iqinterface_master_y();
 master_to_rail_y = 35; // User-measured; the rail lies toward the housing middle.
-rail_position = [0, profile_front_y + master_m12_end_distance + master_to_rail_y, 58];
-iqinterface_back_to_rail_base = 7.9; // User-measured, rail mounting surface to housing back.
+rail_position = [0, profile_front_y + master_m12_end_distance + master_to_rail_y, stack_position[2]];
+iqinterface_back_to_rail_base = iqinterface_rail_gap();
 iqinterface_rotation = [0, 0, 180];
-iqinterface_size = [125, 70, 40]; // User-measured housing: length, width, height.
+iqinterface_size = iqinterface_housing_size();
 iqinterface_position = [rail_position[0], profile_front_y+iqinterface_size[0]/2,
                         rail_position[2] + iqinterface_back_to_rail_base];
-jlink_position = [0, 0, 0];
-jlink_rotation = [0, 0, 0];
+jlink_plate_position = stack_position + [0,-stack_slide,stack_lift];
+// Align the jaw-side housing face with the front edge of the lower roof.
+jlink_position = [jlink_plate_position[0], profile_front_y+jlink_classic_size()[0]/2-stack_slide,
+                  jlink_plate_position[2]+jlink_deck_z()];
+jlink_rotation = [0, 0, 180];
+
+assert(stack_lift >= 0, "Stack lift must be nonnegative");
+assert(stack_slide >= 0, "Stack slide must be nonnegative");
 
 if (show_vise) vise_reference();
 if (show_iqinterface)
@@ -34,7 +44,15 @@ if (show_iqinterface)
         iqinterface_reference(iqinterface_size[0], iqinterface_size[1], iqinterface_size[2],
                               master_m12_end_distance=master_m12_end_distance);
 if (show_jlink)
-    translate(jlink_position) rotate(jlink_rotation) jlink_reference();
-if (show_base_plate) color("#d89042", 0.65) base_plate(rail_hole_y=rail_position[1]);
-if (show_jlink_plate) jlink_plate();
+    translate(jlink_position) rotate(jlink_rotation)
+        jlink_reference(show_cable_clearance=show_jlink_cable_clearance);
+if (show_base_plate)
+    color("#d89042") base_plate(rail_hole_y=rail_position[1]);
+if (show_jlink_plate)
+    translate(jlink_plate_position)
+        jlink_plate(master_y=master_m12_end_distance,
+                    rs232_front_y=iqinterface_rs232_front_y(iqinterface_size[0]),
+                    usb_y=iqinterface_usb_y(iqinterface_size[0]),
+                    usb_z=iqinterface_back_to_rail_base+iqinterface_usb_z(iqinterface_size[2]),
+                    port_z=iqinterface_back_to_rail_base+iqinterface_m12_z(iqinterface_size[2]));
 if (show_din_rail) translate(rail_position) color("#b9bdc1") din_rail_reference();

@@ -4,14 +4,14 @@ A parametric OpenSCAD project for a 3D-printable, modular mounting system that h
 
 ## Project concept
 
-The first component is a vise-mounted base plate for the IQ² Development iqInterface, the largest device in the planned setup. Separate adapters will hold the remaining modules. The adapters are intended to plug into one another in a stack; the geometry, locking method, order and number of stacked modules have yet to be determined.
+The first component is a vise-mounted base plate for the IQ² Development iqInterface. Two sliding dovetail rails connect it to the U-bracket that carries the debugger. A separate power-supply adapter is planned.
 
 The planned equipment is:
 
 | Equipment | Planned mounting | Status |
 | --- | --- | --- |
 | IQ² Development iqInterface IO-Link Master/Device | DIN rail on the vise-mounted base plate | Housing measured; connectors and mounting need measurement |
-| SEGGER J-Link PLUS Classic | Separate stackable adapter | Overall manufacturer dimensions available; detailed fit needs measurement |
+| SEGGER J-Link PLUS Classic | Upper U-bracket with two cable ties | Profile drafted; plug access and case fit need physical checks |
 | 24 V power supply | Separate stackable adapter | Model, dimensions and mounting details not yet specified |
 
 ## Initial device research
@@ -28,9 +28,11 @@ Sources: [manufacturer product page](https://iq2-development.de/en/products/hard
 
 The selected debugger is the J-Link PLUS **Classic**. SEGGER specifies overall dimensions of **100 × 53 × 27 mm**, excluding cables, and a weight of 70 g. It has a USB Type B host connection and a 20-pin JTAG/SWD target interface. The device and both attached cables need space and access in the final arrangement.
 
-These overall dimensions are useful for planning but do not define the case profile or mounting features. A dimensioned Classic housing drawing or STEP model was not found in the initial search. SEGGER also publishes CAD files for the smaller J-Link PLUS Compact; those files do not describe the Classic and must not be used for its adapter.
+The Classic specifications give the overall dimensions without a tolerance or a top profile. The housing STEP published under the assembly dimensions section describes the smaller Compact version. [SEGGER product specifications and assembly dimensions](https://www.segger.cn/products/debug-probes/j-link/models/j-link-plus/)
 
-Source: [SEGGER J-Link PLUS product page](https://www.segger.com/products/debug-probes/j-link/models/j-link-plus/).
+Sources: [SEGGER J-Link PLUS Classic shop listing](https://shop.segger.com/debug-trace-probes/debug-probes/j-link/j-link-plus-classic) and [SEGGER J-Link PLUS V11 specifications](https://kb.segger.com/J-Link_PLUS_V11). Verify the USB connector type on the actual hardware revision.
+
+The supplied `J link debugger.step` is the dimensional source for the OpenSCAD reference. The case measures **102.5 × 53 × 27.5 mm** in the STEP. The transverse crown has a 102.0714 mm radius, with 2 mm shoulder blends, 1 mm end blends and 1 mm plan corners. The seam starts 9.5 mm above the base and is 1 mm high with a 0.5 mm inset. The model also uses the STEP connector recess dimensions. The shoulder-to-end corner transitions and connector internals are simplified, and the cable envelopes are layout estimates. The STEP is 2.5 mm longer and 0.5 mm taller than SEGGER's published envelope. Check the physical case before using the reference to size a close-fitting feature.
 
 ### 24 V power supply
 
@@ -42,7 +44,7 @@ All dimensions are expressed in millimeters, with important dimensions and clear
 
 Select a stable print orientation before finalizing geometry. Prefer support-free features, avoid unsupported roofs over critical fit surfaces, and inspect overhangs, bridges, mounting features and holes in the slicer preview. Where fit is uncertain, print a small coupon or short test section first and adjust the relevant clearance based on the actual material and print orientation.
 
-The preliminary vise interface has not been physically tested, and the stackable connection has not yet been designed. The parts should be treated as fit prototypes; no load rating, strength, thermal suitability or long-term durability has been established. A successful render or mesh check does not replace physical testing.
+The vise interface and upper bracket are fit prototypes. Physical fit, load capacity, thermal suitability and durability remain unverified.
 
 ## Reference material and measurements
 
@@ -54,30 +56,68 @@ Before finalizing the assembly and its fit, establish:
 
 - Vise clamping depth, intended orientation and any remaining details needed to verify the schematic against the physical vise.
 - iqInterface mounting features, exact connector positions and cable clearances.
-- The desired stack direction, number of adapters, available space and requirements for insertion, retention and removal.
+- Available space at the jaw end for sliding in the upper bracket, plus connector and cable access.
 - J-Link Classic case dimensions and profile, plus USB and target cable clearance.
 - The power supply model, dimensions, mounting arrangement and ventilation needs.
 
 ## Current status
 
-The iqInterface mounting plate is largely designed as a U-shaped fit prototype. It includes the four vise-slot feet, the recessed front area, DIN-rail mounting holes and cable-tie strips. The schematic vise, rail and iqInterface references are assembled for layout. The current design remains provisional until it has been printed, fitted and inspected; no physical fit test or slicer validation has been reported.
+The iqInterface mounting plate is largely designed as a U-shaped fit prototype. It includes the four vise-slot feet, the recessed front area, DIN-rail mounting holes and cable-tie strips. The schematic vise, rail and iqInterface references are assembled for layout. The first printed foot coupon was too loose in the vise for bonding. The tighter revision awaits a fit test and slicer validation of the full plate.
 
-**Still to design:** the connection from this plate to the next stackable plate. Its position, geometry, locking method, assembly direction and clearances have not been chosen. The J-Link plate remains an empty placeholder; its mounting features and the power-supply adapter are also future work. Preserve access to connectors, cables, the vise and the cable-tie strips when designing the connection.
+The stack draft includes the J-Link U-bracket, debugger reference and continuous dovetail joint. The joint awaits a physical fit test. The power-supply adapter is still to be designed.
 
 The full base and foot coupon have been rendered with OpenSCAD. The exported foot-coupon STL was checked as one connected closed mesh with no non-manifold edges. These digital checks do not verify physical fit, load capacity, bonding or support removal. The remaining fit, mounting, material and slicer checks are described below.
 
 ## Model organization and assembly
 
-Open [`assembly.scad`](assembly.scad) for the combined layout. It imports named modules with `use`, so the standalone geometry in a reference file is not automatically added to the assembly. Edit the `show_*` switches and the position and rotation vectors in the assembly to arrange references. The default view contains the vise, preliminary base, rail and schematic iqInterface. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
+Open [`assembly.scad`](assembly.scad) for the combined layout. It imports named modules with `use`, so the standalone geometry in a reference file is not automatically added to the assembly. The default view contains the vise, lower base, rail, iqInterface, upper bracket and J-Link. Set `stack_slide` above zero to show the upper bracket partly withdrawn toward the fixed jaw. Set `stack_lift` above zero for an exploded view. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
 
 - [`models/vise_reference.scad`](models/vise_reference.scad): schematic vise reference; its geometry and assumptions are described below.
-- [`models/jlink_reference.scad`](models/jlink_reference.scad): a 100 × 53 × 27 mm bounding box for the J-Link PLUS Classic. The case profile, connectors and cable clearances are not modeled; the box is for planning, not a fit surface.
+- [`models/jlink_reference.scad`](models/jlink_reference.scad): a 102.5 × 53 × 27.5 mm J-Link PLUS Classic reference with the STEP-derived crown and connector recesses and optional plug and cable exit envelopes. Its origin is at the center of the underside and its length runs along Y.
 - [`models/din_rail_reference.scad`](models/din_rail_reference.scad): a schematic 52 mm long metal TH 35/7.5 rail, centered crosswise on the base plate in the assembly; see the rail notes below.
 - [`models/iqinterface_reference.scad`](models/iqinterface_reference.scad): a schematic housing and connector markers using the user-measured 125 × 70 × 40 mm housing dimensions. The origin is at the center of the underside; length runs along local Y and width along local X. Connector details and rail mounting remain provisional.
-- [`models/plates/base_plate.scad`](models/plates/base_plate.scad): preliminary U-shaped base with four slot inserts and a fit coupon; see the printing notes below.
-- [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): empty module reserved for a separately designed printable plate. Additional plates can follow the same pattern and be imported into the assembly.
+- [`models/plates/base_plate.scad`](models/plates/base_plate.scad): preliminary base with the shared U-profile, four vise-slot inserts and the DIN-rail mounting holes.
+- [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): upper U-bracket with two cable-tie paths in the roof, two closed M12 slots and a rear-opening USB-B slot.
 
-The device references are simplified visual aids, not printable models or substitutes for measuring mounting features. Device mounting and stack connections remain to be designed and verified.
+Use the device references for layout and measure the actual equipment before committing to the mounting positions.
+
+### J-Link upper bracket
+
+![Seated brackets with matching rear corner radii](docs/dovetail_assembly.png)
+
+Both brackets use a 120.3 × 96.8 mm U-profile, with 11.6 mm side walls, an 8 mm roof, square outer roof edges, R5 inner roof transitions and R2 outer rear corners. The upper bracket is 60 mm tall and seats on the lower roof. Its roof underside is 52 mm above the lower roof, leaving 4.1 mm above the schematic iqInterface.
+
+The front face of the J-Link, the upper profile and the lower roof align at Y = −20.6 mm. The J-Link extends 5.7 mm beyond the upper roof at the spindle end. Its 20-pin ribbon exits toward the fixed jaw and USB exits toward the spindle. Set `show_jlink_cable_clearance = true` to see the provisional exit envelopes.
+
+The M12 Master socket (+X) and Device plug (−X) each have a **22.5 mm (Y) × 18 mm (Z)** closed slot through the 11.6 mm wall. Two 4.5 mm straight sides parallel to Y join the R9 semicircular ends. The overall dimensions add 50% along Y and 20% along Z to the schematic 15 mm diameter. Both centers sit 24 mm from the front edge and 27.9 mm above the lower roof. Verify the assumed port height of 20 mm above the housing underside on the actual device. Seat the bracket before connecting the cables and unplug them before sliding it off.
+
+The Master side (+X) has a **77.25 mm (Y) × 28 mm (Z) LED window** with R14 ends, flush with both faces of the 11.6 mm wall. The clear material extends 5 mm beyond the front, top and bottom of the M12 slot (`m12_window_width`). The window starts 7.75 mm from the front edge and ends at 85 mm, leaving a 5 mm gap (`rs232_window_gap`) to the near edge of the schematic RS-232 plug at 90 mm. Verify that edge and LED visibility on the actual device. The USB/Device side (−X) has a plain slot. [Master side](docs/jlink_assembly.png) · [USB side](docs/dovetail_assembly.png)
+
+The USB-B cable enters through a separate **open-ended slot** in the Device wall (−X). It opens toward the spindle (+Y) and extends 17.5 mm from the rear edge, including its R9 end. The slot matches the M12 slot height and is 5 mm shorter (`usb_depth_reduction`). The 18 mm height leaves about 5 mm above and below the measured 8 mm cable end when centered in the straight section. The slot center is 27.9 mm above the lower roof. A 5 mm clear U-shaped rim follows the slot through the full wall thickness and ends flush at the rounded rear edge. The Device M12 slot retains its opaque surround. The USB-B socket marker is schematic, centered 3.2 mm beyond the bracket. Check the actual plug housing and strain relief before printing the full part.
+
+![USB-B access with a clear U-shaped rim and the separate M12 Device slot](docs/usb_access.png)
+
+For the bracket and port coupons, `material_part="both"` previews both materials. Use `"body"` and `"windows"` separately for a two-material print. On the full bracket, `"windows"` contains the Master window and the USB rim. Import both parts together in Bambu Studio as one object, preserving their common origin. Assign opaque PETG to the body and compatible transparent PETG to the clear regions for the first trial. Keep the clear regions at their modeled heights and print them with the body.
+
+Two 4 × 1.5 mm ties pass through four 3 × 6 mm slots to hold the J-Link. Feed each tie through the underside and around the housing. Check that the ties clear the connectors and indicators, and that the device stays seated with both cables attached.
+
+The upper bracket defaults to `export_mode="print"`, with the square front face on the build plate. The U-section is supported from the first layer and the rear corner rounds narrow toward the last layers. For the Bambu Lab X2D, a starting coupon setup is PETG with a 0.4 mm nozzle, the `Generic PETG @BBL X2D 0.4 nozzle` filament preset and the `0.20mm Standard @BBL X2D` process preset. In Bambu Studio, use `Preview` with `Enable support` off first. Inspect the first layer, the continuous wall perimeters, the rear rounds and the short overhangs at the tops of the tie slots.
+
+Run `export_mode="strap_coupon"` to test one tie path with the intended ties and matching print orientation. Use the planned filament and process presets, then adjust `strap_slot` from the fit test before printing the full bracket.
+
+Use `export_mode="m12_coupon"` to test both cable ends in the same print orientation. The short coupon keeps the 5 mm margin around the slot and omits the extension toward the RS-232 plug. In `Preview`, check the filament assignment, continuity at the material boundary and overhangs at the top of the slot. Check the printed band for separation, sag and visibility through the full thickness. The translucent preview color only identifies the material. The printed window may appear cloudy. Test insertion and coupling rotation with both cables. Adjust `m12_cable_diameter` to the largest measured coupling and tune `m12_extra_y` and `m12_extra_z` if needed. Check tightening access and cable bends on the seated assembly.
+
+Use `export_mode="usb_coupon"` for a short section of the rear wall with the slot opening upward. In `Preview`, check the two clear arms, the R2 corner and the material boundary with supports off. Test insertion and removal with the actual USB-B cable, including finger clearance. Recheck both coupons after changes to the shared slot dimensions. Adjust `usb_window_width` independently for the transparent border. Check the bond and visibility through the rim.
+
+### Sliding dovetail joint
+
+Two 96.8 mm rails run along Y above the lower side walls, with centers at X = ±53.35 mm. The rail section is 3 mm high with a 3.2 mm neck and a 5.2 mm head. The first 2 mm at the jaw end taper toward the tip. Both grooves run through the upper walls. The two brackets share a continuous R2 rear outer contour across the joint. Each rail is centered in the wall width available at the rounded rear face. With 0.30 mm horizontal clearance per flank and 0.30 mm above each head, the widest part of the groove leaves 1.9 mm of material on either side at that face. [Shared rail and groove dimensions](models/plates/stack_dovetail.scad)
+
+Start with the upper bracket in front of the fixed jaw. Align the rear groove openings with the tapered rail tips and slide toward the spindle until the ends are flush. Allow about one bracket length for the approach and check the actual plugs and cable bends along the full travel. The joint constrains lift and lateral movement while allowing it to slide along Y.
+
+![Assembled dovetail fit coupon with continuous rear corner radii](docs/dovetail_coupon.png)
+
+The rail and groove profiles grow along the print axis in the default end-on orientations. Print both 28 mm coupons first in the intended material. The Bambu Lab X2D starting point is PETG with a 0.4 mm nozzle, `Generic PETG @BBL X2D 0.4 nozzle` and `0.20mm Standard @BBL X2D`. In Bambu Studio `Preview`, inspect the first layers at the rail ends and groove mouths and the continuity of the groove walls. Keep support contacts off the sliding faces. Test both tracks together and check for binding and play. Tune `slide_clearance_x` and `slide_clearance_z` on the upper coupon, then set the matching defaults in `stack_dovetail.scad` before printing the full parts. The short coupon checks the profile and spacing. Full-length straightness and fit need a separate check. [Coupon source](models/plates/stack_dovetail_coupon.scad) · [Lower coupon STL](output/fit/dovetail_coupon_lower.stl) · [Upper coupon STL](output/fit/dovetail_coupon_upper.stl)
 
 ### iqInterface reference
 
@@ -89,15 +129,15 @@ The user measured 24 mm from the nearest short housing edge to the center of eac
 
 ### Base plate fit prototype
 
-The top bridges the vise and two side walls descend to its base. Each wall has two separate rounded inserts for the four slots. Defaults assume the symmetrical 12 × 59.5 mm slots in the schematic: each insert is 10.8 × 58.3 mm, giving 0.6 mm nominal adhesive clearance per side and end, with 8 mm insertion into the assumed 10 mm base. The side walls rest on the base around the slots. Verify slot positions, ends and actual dimensions before bonding; slot symmetry is not yet confirmed. The adhesive and bond strength are untested; follow the chosen adhesive's instructions and test on the actual metal and printed material. No load rating is established.
+The two side walls carry four rounded feet for the nominal 12 × 59.5 mm vise slots. The first printed coupon used 10.8 × 58.3 mm feet with 0.6 mm nominal clearance per side and end. The feet sat too loosely for bonding, so the next trial uses 11.6 × 59.1 mm feet with 0.2 mm nominal clearance per side and end. The feet enter the vise base by 8 mm and their center spacing is 72.9 mm along each side. The side walls and their front transitions match the 11.6 mm foot width. The roof follows the wall outline and the cable-tie strips follow the wall faces. The base and coupons take their default clearance from `vise_foot_glue_clearance()` in `base_plate.scad`. A separate longitudinal datum locates the front edge and mounting holes. Slot symmetry, the revised fit and bond strength still need physical checks.
 
 The top is 8 mm thick and its underside is at Z=50 mm, 2 mm above the schematic's provisional spindle support. Jaw heights, support height, spindle movement, access to the vise and the required device clearance are unverified. Confirm the full vise travel and physical clearance before relying on this layout; this plate currently covers the space above the jaws.
 
 The entire top and both side walls stop 45 mm from the fixed-jaw end; the two front slot inserts extend into that region. Both rear side wall sections and all four inserts remain. The depth is provisional, not a measurement; adjust `cutout_depth` in `base_plate()` if needed.
 
-[`models/plates/feet_fit_coupon.scad`](models/plates/feet_fit_coupon.scad) recreates the two feet on one side and their connecting side-wall section using the base model's dimensions. The printable [STL](output/fit/feet_fit_coupon.stl) uses the current default parameters. The curved transition above the front foot is omitted; the mating surfaces and spacing follow the base model. The default coupon is approximately 10.8 × 20 × 131.2 mm in its print orientation, with negative assembly Y upward as on the full base. Print the coupon in the actual material and process settings; the X2D is the target, but material, nozzle, layer height and profile are not selected yet. Its narrow rear-end contact area may require a brim. Inspect the first layers, rounded ends, any supports and fit surfaces in Bambu Studio before printing. Remove any support residue and test the coupon dry in both front and rear slots on each side before bonding. Check both insert dimensions, depth and alignment; adjust the matching parameters in both the base and coupon if needed. This single-side coupon cannot verify all four slots simultaneously or validate strength.
+The revised foot coupon uses the same foot geometry and spacing as the base model, with a straight 11.6 mm connecting wall. The print envelope is 11.6 × 20 × 132 mm. Negative assembly Y points upward, as on the full base. Its narrow rear contact area may need a brim. Inspect the first layers, rounded ends and support contacts in Bambu Studio, then remove any residue from the fit surfaces before testing. [OpenSCAD source](models/plates/feet_fit_coupon.scad) · [Print STL](output/fit/feet_fit_coupon.stl)
 
-The U-profile uses 2 mm rounded rear outer plan corners, 5 mm convex rounding on the two longitudinal upper edges, and 5 mm concave inside transitions between the side walls and top. The front vertical outside corners are square. Each front insert has a 10 mm radius transition from its exposed top into the wall. The portion inside each slot is unchanged to preserve its nominal fit. Confirm the remaining guide clearance against the physical vise. Inspect first layers, rounded transitions and overhangs in Bambu Studio.
+The U-profile uses 2 mm rounded rear outer plan corners and 5 mm concave inside transitions between the side walls and top. The outer roof edges and front vertical corners are square. Each front foot has a 10 mm radius transition from its exposed top into the wall. Confirm the remaining guide clearance against the physical vise. Inspect first layers, rounded transitions and overhangs in Bambu Studio.
 
 Each outer side wall has an 8 mm high outward-projecting cable-tie strip with six openings. The free outer corners at both ends have a 2 mm radius; the user-facing tie openings and their outer material remain unchanged. The strip tops are at the schematic jaw-top height, Z=41.6 mm with the assumed 10 mm base, 13 mm guide and 18.6 mm jaws. The jaw height's reference surface has not been verified physically. The strips extend 5.5 mm beyond the outer side walls. Each opening is the outside half of a 7 × 12 mm oval: 3.5 mm across at its widest and 12 mm along the strip, with its straight inner edge directly against the side wall, a curved outer edge, and 2 mm of material outside it. The user's 4 × 1.5 mm ties must pass through with their 1.5 mm thickness across the 3.5 mm opening and their 4 mm width along its length; verify the tie tip and the actual printed hole. In the intended print orientation the rounded upper ends form overhangs; use supports as needed and inspect the layer preview. The slot dimensions, wall margins and count are parameterized; test `export_mode="tie_coupon"` before the full part. Remove support residue before threading the ties.
 
@@ -113,9 +153,9 @@ The base has two 5.6 mm nominal through bores for the user's ruthex RX-M4x8.1 he
 
 Print `export_mode="insert_coupon"` with the intended plate material and settings before the full part. The coupon has the same 8 mm thickness and pair of through bores, oriented as in the full-part print. Install actual inserts from the rail-mating face, check alignment with the real rail, protrusion, screw engagement, pull-out and cracking, then adjust `default_rail_insert_bore` if necessary. Material, nozzle and layer height have not yet been selected. The metal rail model is a reference, not an FDM part; screws are not yet modeled. The assembly's `rail_position` and the standalone default hole position must remain synchronized when the layout changes.
 
-The standalone base file defaults to `export_mode="print"`: the rear end of the U-profile faces the build plate, and negative assembly Y points upward, matching the indicated print direction. The cable-tie slots have rounded overhangs and may require supports. The horizontal M4 insert bores, rounded transitions, front inserts and first layers on the rear edge also require inspection in the target slicer. Keep supports away from mating surfaces where practical and remove residue before checking fit. `export_mode="print_top"` retains the previous top-face-down orientation, where the front inserts overhang. `export_mode="assembly"` uses the vise coordinates. `coupon`, `insert_coupon` and `tie_coupon` are separate test pieces in the default print orientation. Use the OpenSCAD CLI to render each desired mode before STL export.
+The standalone base file defaults to `export_mode="print"`: the rear end of the U-profile faces the build plate, and negative assembly Y points upward, matching the indicated print direction. The cable-tie slots have rounded overhangs and may require supports. Inspect the horizontal M4 insert bores, rounded transitions, front inserts and first layers on the rear edge in the target slicer. Keep supports away from mating surfaces where practical and remove residue before checking fit. `export_mode="print_top"` is an alternative orientation with the rail heads facing the build plate. It requires inspection of the long roof span and overhanging front inserts. `export_mode="assembly"` uses the vise coordinates. `coupon`, `insert_coupon` and `tie_coupon` are separate test pieces in the default print orientation. Use the OpenSCAD CLI to render each desired mode before STL export.
 
-Target printer: Bambu Lab X2D. Material, nozzle, layer height and process profile are not selected; record the actual choices before printing. Print the coupon first using the intended settings. Test it in all four clean slots without adhesive, check insertion depth and movement, then adjust `default_glue_clearance` based on the actual fit and adhesive requirements. A single coupon cannot verify the alignment of all four inserts; check the full prototype dry before bonding. In Bambu Studio preview inspect the first layer, wall continuity, insert perimeters, the transitions at each insert and any overhangs or bridges. Physical fit and bond strength remain unverified.
+The target printer is the Bambu Lab X2D. Record the material, nozzle, layer height and process profile used for the next trial. Reuse the settings from the first coupon if possible so the two fits can be compared directly. Test the revised coupon dry in the front and rear slots on each side, checking seating depth and movement. Adjust `vise_foot_glue_clearance()` based on the result and the adhesive's requirements. Check the full prototype dry before bonding to verify that all four feet seat together. In Bambu Studio `Preview`, inspect the first layer, wall continuity, foot perimeters, transitions, overhangs and bridges.
 
 ### Vise scan inspection
 
