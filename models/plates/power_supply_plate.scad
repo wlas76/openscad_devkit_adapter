@@ -5,11 +5,18 @@ use <stack_dovetail.scad>
 use <jlink_frame.scad>
 use <jlink_plate.scad>
 use <dps150_clamp.scad>
+use <../jlink_reference.scad>
 
 export_mode = "print"; // [print,assembly,tie_coupon,insert_coupon]
 // Match the clear gap above the iqInterface to the gap above the J-Link frame.
 power_supply_height = base_plate_roof_thickness()+jlink_frame_height()+jlink_iqinterface_headroom();
 power_supply_length = upper_profile_length();
+// Overall slot dimensions along Y and Z. Align both axes with the case crown.
+side_slot_length = 72;
+side_slot_height = 10;
+side_slot_z = jlink_classic_size()[2];
+upper_tie_min_gap = 2; // Minimum clearance to the slot and the clamp seating plane.
+
 // A single segment of the narrow tie strip at the front of the deck.
 function power_supply_tie_root() = 4;
 function power_supply_tie_slot_width() = 5;
@@ -46,9 +53,34 @@ power_supply_color = [1,0,0,1];
 function power_supply_frame_gap(height=power_supply_height) =
     height-base_plate_roof_thickness()-jlink_frame_height();
 
+module power_supply_side_slots(length, slot_height, center_z, profile_length,
+                               deck_z, strip_top, minimum_web=2) {
+    radius = slot_height/2;
+    end_offset = length/2-radius;
+    assert(slot_height > 0 && length > slot_height && minimum_web > 0,
+           "Use a positive slot height shorter than the slot length");
+    assert((profile_length-length)/2 >= base_plate_outer_corner_radius()+minimum_web,
+           "Keep both slot ends inside the straight wall");
+    assert(center_z-radius >= strip_top+minimum_web &&
+           center_z+radius <= deck_z-base_plate_inner_transition_radius()-minimum_web,
+           "Keep the slots clear of the tie strips and inner deck fillets");
+    for (side=[-1,1])
+        translate([side*base_plate_wall_center_x(),0,center_z])
+            rotate([0,90,0])
+                linear_extrude(height=base_plate_wall_thickness()+0.04,center=true)
+                    hull() for (y=[-end_offset,end_offset])
+                        translate([0,y]) circle(r=radius,$fn=96);
+}
+
 module power_supply_plate(height=power_supply_height, profile_length=power_supply_length,
                           slide_clearance_x=dovetail_clearance_x(),
                           slide_clearance_z=dovetail_clearance_z()) {
+    strip_bottom = jlink_tie_strip_bottom_z(slide_clearance_z=slide_clearance_z);
+    // Center the upper pair between the slot crown and the top of the deck.
+    slot_top = side_slot_z+side_slot_height/2;
+    upper_gap = (height-slot_top-upper_strip_thickness())/2;
+    assert(upper_tie_min_gap > 0 && upper_gap >= upper_tie_min_gap,
+           "Leave room above the side slots and below the DPS-150 clamps");
     assert(power_supply_frame_gap(height) > 0,
            "The power supply deck must clear the top of the J-Link frame");
     // Four blind insert bores enter the wall crowns from above.
@@ -62,10 +94,13 @@ module power_supply_plate(height=power_supply_height, profile_length=power_suppl
     color(power_supply_color) difference() {
         union() {
             upper_u_profile(height,profile_length,include_tie_strips=true,
-                            strip_bottom_z=jlink_tie_strip_bottom_z(slide_clearance_z=slide_clearance_z),
+                            strip_bottom_z=strip_bottom,
                             slide_clearance_x=slide_clearance_x,slide_clearance_z=slide_clearance_z);
+            upper_profile_tie_pair(profile_length,slot_top+upper_gap);
             power_supply_eye_transform(height,profile_length);
         }
+        power_supply_side_slots(side_slot_length,side_slot_height,side_slot_z,profile_length,
+                                height-base_plate_roof_thickness(),strip_bottom+upper_strip_thickness());
         for(side=[-1,1],y=[-dps150_clamp_mount_y(),dps150_clamp_mount_y()])
             translate([side*dps150_clamp_mount_x(),y,height-dps150_clamp_insert_depth()])
                 cylinder(d=dps150_clamp_insert_d(),h=dps150_clamp_insert_depth()+0.02,$fn=64);

@@ -12,7 +12,7 @@ The planned equipment is:
 | --- | --- | --- |
 | IQ² Development iqInterface IO-Link Master/Device | DIN rail on the vise-mounted base plate | Housing measured; connectors and mounting need measurement |
 | SEGGER J-Link PLUS Classic | Transparent slide-in frame on two dovetail rails in the J-Link deck | The debugger front aligns with the deck front. Axial retention, fit and LED visibility are open. |
-| FNIRSI DPS-150 | Transparent U-bracket with closed walls | Scan-derived reference placed on deck; removable side clamps and blind insert bores designed, physical fit pending. |
+| FNIRSI DPS-150 | Transparent U-bracket with slotted side walls | Scan-derived reference placed on deck; removable side clamps and blind insert bores designed, physical fit pending. |
 
 ## Initial device research
 
@@ -66,7 +66,7 @@ The iqInterface mounting plate is largely designed as a U-shaped fit prototype. 
 
 The outer rail pair on the J-Link deck guides the power-supply bracket. The inner rail pair guides the debugger frame. The dovetail joints await physical fit tests.
 
-The upper power-supply bracket now carries the scan-derived DPS-150 reference, two full-length removable side clamps, four blind M3 insert bores, two shared side cable-tie strips and a front cable-tie eye. The right clamp has a dedicated power-button opening; the left clamp is closed. OpenSCAD rendered the updated right clamp as a simple solid and generated the assembly previews. Physical fit, insert retention, button accessibility, display motion and cooling remain to be tested.
+The upper power-supply bracket now carries the scan-derived DPS-150 reference, two full-length removable side clamps, four blind M3 insert bores, four side cable-tie strips and a front cable-tie eye. The right clamp has a dedicated power-button opening; the left clamp is closed. OpenSCAD rendered the updated right clamp as a simple solid and generated the assembly previews. Physical fit, insert retention, button accessibility, display motion and cooling remain to be tested.
 
 OpenSCAD collision checks found no interference between the inner rails and the debugger frame at the seated position or at 5, 20 and 45 mm of withdrawal. The debugger insertion path cleared the frame and inner rails in the model. Fit on printed parts, cable access and axial retention still need physical checks.
 
@@ -85,7 +85,7 @@ Open [`assembly.scad`](assembly.scad) for the combined layout. The default view 
 - [`models/plates/base_plate.scad`](models/plates/base_plate.scad): preliminary base with the shared U-profile, four vise-slot inserts and the DIN-rail mounting holes.
 - [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): upper U-bracket with a continuous deck, two closed M12 slots, a rear-opening USB-B slot and two side strips for cable ties.
 - [`models/plates/jlink_frame.scad`](models/plates/jlink_frame.scad) models the open-bottom debugger frame and a short fit coupon.
-- [`models/plates/power_supply_plate.scad`](models/plates/power_supply_plate.scad): transparent single-material U-bracket with solid walls, two side cable-tie strips, one front deck cable-tie eye, four blind M3 insert bores and two lower dovetail grooves.
+- [`models/plates/power_supply_plate.scad`](models/plates/power_supply_plate.scad): transparent single-material U-bracket with two side slots, four side cable-tie strips, one front deck cable-tie eye, four blind M3 insert bores and two lower dovetail grooves.
 - [`models/dps150_reference.scad`](models/dps150_reference.scad): scan-derived DPS-150 housing with parametric folding display and schematic ports and power button.
 - [`models/plates/dps150_clamp.scad`](models/plates/dps150_clamp.scad): two full-length removable clamps, recessed M3 screws, rounded contact geometry and a right-only power-button slot. Separate print modes and a section fit coupon are included.
 
@@ -158,11 +158,17 @@ Use `export_mode="print"` for the full frame with the rear face on the bed and t
 
 ### Power supply bracket
 
-![Power-supply U-profile shown in red with solid walls and lower dovetail grooves](docs/power_supply_plate.png)
+![Red power-supply U-profile with matching side slots and lower dovetail grooves](docs/power_supply_plate.png)
+
+Each side wall has a **72 × 10 mm through-slot** with R5 ends, centered along Y. The slot centerline follows the highest point of the J-Link case lid, 27.5 mm above the blue deck (assembly Z = 145.5 mm). Each end leaves 12.4 mm of wall. The upper edge clears the start of the inner deck fillet by 2.62 mm. Adjust `side_slot_length`, `side_slot_height` and `side_slot_z` in the bracket file. The slide-in frame covers part of the view through the rear half of each slot.
 
 The bracket shares the J-Link deck center and sits flush with its front and rear edges. With the stack seated, its feet start at Z = 118 mm and the deck top reaches Z = 166.12 mm (the eye reaches Z = 170.62 mm). The deck underside is at Z = 158.12 mm, leaving **4.1 mm** above the frame crown at Z = 154.02 mm. This matches the nominal gap between the top of the iqInterface and the underside of the blue deck.
 
-The profile measures **120.3 × 96.8 × 48.12 mm** (X × Y × Z), or 131.3 mm wide across the side strips and 52.62 mm high including the eye. Its 40.12 mm internal height is the 36.02 mm frame height plus the 4.1 mm clearance. It shares the J-Link bracket's 11.6 mm walls, 8 mm deck, R5 inside transitions and R2 rear corners. Both side strips match the J-Link U-bracket below: the same shared profile, bottom at 4.6 mm above the local bracket joint, 8 mm high, 5.5 mm outward projection and six half-oval 3.5 × 12 mm openings per strip. A single 18 × 8.5 mm segment of the narrow strip is placed on the front edge, centered at X = 9.25 mm between the modeled right banana terminal and knob recess. The eye is tipped 90 degrees from the previous upright orientation: it rises 4.5 mm above the deck, and the 12 mm wide × 2.5 mm high half-oval tunnel runs horizontally along Y with its straight edge resting on the deck. The solid deck forms the tunnel floor; there is no through-hole in the deck. Its 4 mm root embeds in the roof. The 18 × 8.5 mm footprint remains within the original deck edge, preserving the front-face print orientation. The eye is 4.4 mm forward of the nominal housing front. Check actual terminal, cable and knob clearances before printing. The two lower grooves engage the outer J-Link deck rails.
+The profile measures **120.3 × 96.8 × 48.12 mm** (X × Y × Z), or 131.3 mm wide across the side strips and 52.62 mm high including the eye. Its 40.12 mm internal height is the 36.02 mm frame height plus the 4.1 mm clearance. It shares the J-Link bracket's 11.6 mm walls, 8 mm deck, R5 inside transitions and R2 rear corners.
+
+Each side wall carries two 96.8 mm cable-tie strips with vertically aligned openings. All four strips share the J-Link bracket profile. Each is 8 mm high, projects 5.5 mm outward and has six half-oval 3.5 × 12 mm openings. Measured from the blue deck, the lower pair spans 4.6–12.6 mm and the upper pair spans 36.31–44.31 mm. The upper strips sit midway between the slot tops and the clamp seating plane, with 3.81 mm clearance on each side. The overall width stays at 131.3 mm.
+
+A single 18 × 8.5 mm segment of the narrow strip is placed on the front edge, centered at X = 9.25 mm between the modeled right banana terminal and knob recess. The eye is tipped 90 degrees from the previous upright orientation: it rises 4.5 mm above the deck, and the 12 mm wide × 2.5 mm high half-oval tunnel runs horizontally along Y with its straight edge resting on the deck. The solid deck forms the tunnel floor; there is no through-hole in the deck. Its 4 mm root embeds in the roof. The 18 × 8.5 mm footprint remains within the original deck edge, preserving the front-face print orientation. The eye is 4.4 mm forward of the nominal housing front. Check actual terminal, cable and knob clearances before printing. The two lower grooves engage the outer J-Link deck rails.
 
 Set `power_supply_slide = 38` in `assembly.scad` to withdraw only the transparent bracket by 38 mm toward the fixed jaw. Zero seats it flush.
 
@@ -170,7 +176,7 @@ Set `power_supply_slide = 38` in `assembly.scad` to withdraw only the transparen
 
 Assign **one transparent filament** to the entire bracket in Bambu Studio, including the deck, walls, tie strips, tie eye and groove flanks. Use the same filament for the fit coupons. The OpenSCAD preview temporarily uses solid red. Check light transmission on a printed sample at full wall thickness. Transparent PETG is a trial option pending material selection.
 
-Use `export_mode="assembly"` for the upright part or `"print"` for the square front face on the bed with +Y upward. Start with the X2D PETG coupon settings above and `Enable support` off. Inspect the first layer, groove flanks, rounded tie openings and rear corners in `Preview`. Test `"tie_coupon"` with the intended ties and use the dovetail coupons below to check sliding fit. The physical supply fit and retention remain unverified.
+Use `export_mode="assembly"` for the upright part or `"print"` for the square front face on the bed with +Y upward. Start with the X2D PETG coupon settings above and `Enable support` off. Inspect the first layer, groove flanks, rounded tie openings on both rows and rear corners in `Preview`. Check the closing arcs at the rear ends of both side slots for unsupported layers or sagging. Use `export_mode="tie_coupon"` in `jlink_plate.scad` for the shared side strips and in `power_supply_plate.scad` for the front eye. Check that the intended ties thread freely with the clamps seated. Use the dovetail coupons below to check sliding fit. The physical supply fit and retention remain unverified.
 
 ### FNIRSI DPS-150 reference and placement
 

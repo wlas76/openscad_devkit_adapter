@@ -147,6 +147,17 @@ function upper_strip_bottom_z() = 4.6;
 function upper_strip_thickness() = 8;
 function upper_strip_attachment_width() = 5;
 
+module upper_profile_tie_pair(profile_length, bottom_z, thickness=upper_strip_thickness(),
+                              attachment_width=upper_strip_attachment_width()) {
+    wall_width = base_plate_wall_thickness();
+    assert(attachment_width > base_plate_outer_corner_radius() && attachment_width <= wall_width,
+           "Strip roots must overlap the rounded rear wall without entering the housing");
+    for (s = [-1,1])
+        scale([s,1,1])
+            translate([base_plate_wall_center_x()+wall_width/2-attachment_width,-profile_length/2,bottom_z])
+                cable_tie_strip(profile_length,thickness=thickness,attachment_width=attachment_width);
+}
+
 module upper_u_profile(height=upper_profile_height(), profile_length=upper_profile_length(),
                        strip_bottom_z=upper_strip_bottom_z(), strip_thickness=upper_strip_thickness(),
                        attachment_width=upper_strip_attachment_width(), include_tie_strips=true,
@@ -165,18 +176,12 @@ module upper_u_profile(height=upper_profile_height(), profile_length=upper_profi
         assert(strip_thickness > 0 && strip_bottom_z >= groove_top+minimum_wall &&
                strip_bottom_z+strip_thickness <= side_height,
                "Cable-tie strips must fit between the groove caps and deck");
-        assert(attachment_width > rear_radius && attachment_width <= wall_width,
-               "Strip roots must overlap the rounded rear wall without entering the housing");
     }
     difference() {
         union() {
             base_u_profile(front,rear,0,side_height);
             if (include_tie_strips)
-                for (s = [-1,1])
-                    scale([s,1,1])
-                        translate([wall_x+wall_width/2-attachment_width,front,strip_bottom_z])
-                            cable_tie_strip(profile_length,thickness=strip_thickness,
-                                            attachment_width=attachment_width);
+                upper_profile_tie_pair(profile_length,strip_bottom_z,strip_thickness,attachment_width);
         }
         stack_dovetail_grooves(front,rear,wall_x,wall_width,rear_radius,
                                slide_clearance_x,slide_clearance_z);
