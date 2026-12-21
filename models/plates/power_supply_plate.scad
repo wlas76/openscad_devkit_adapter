@@ -1,33 +1,98 @@
-// Initial 24 V power supply bracket. Dimensions are in millimeters.
+// 24 V power supply bracket. Dimensions are in millimeters.
 // Assembly origin: center of the footprint at the wall contact plane.
 use <base_plate.scad>
 use <stack_dovetail.scad>
+use <jlink_frame.scad>
+use <jlink_plate.scad>
+use <dps150_clamp.scad>
 
-export_mode = "print"; // [print,assembly,tie_coupon]
-power_supply_height = upper_profile_height();
+export_mode = "print"; // [print,assembly,tie_coupon,insert_coupon]
+// Match the clear gap above the iqInterface to the gap above the J-Link frame.
+power_supply_height = base_plate_roof_thickness()+jlink_frame_height()+jlink_iqinterface_headroom();
 power_supply_length = upper_profile_length();
-tie_strip_bottom_z = upper_strip_bottom_z();
+// A single segment of the narrow tie strip at the front of the deck.
+function power_supply_tie_root() = 4;
+function power_supply_tie_slot_width() = 5;
+function power_supply_tie_overlap() = 0.5;
+function power_supply_eye_length() = 18;
+function power_supply_eye_slot_length() = 12;
+function power_supply_eye_width() = power_supply_tie_root()+power_supply_tie_slot_width()/2+2;
+// Midpoint between the right terminal rim (X=-0.5) and knob recess (X=19).
+function power_supply_eye_x() = 9.25;
+
+module power_supply_eye_segment() {
+    cable_tie_strip(length=power_supply_eye_length(),
+        thickness=upper_strip_thickness()+power_supply_tie_overlap(),
+        slot_width=power_supply_tie_slot_width(),slot_length=power_supply_eye_slot_length(),
+        slot_count=1,end_margin=3,attachment_width=power_supply_tie_root());
+}
+
+// Tip the eye 90 degrees: its original straight opening edge sits at Z=0
+// and its flat root embeds in the solid deck. The tunnel runs along Y.
+module power_supply_eye_on_deck() {
+    translate([0,0,-power_supply_tie_root()])
+        rotate([0,-90,-90]) power_supply_eye_segment();
+}
+
+module power_supply_eye_transform(height,profile_length) {
+    translate([power_supply_eye_x()-power_supply_eye_length()/2,
+               -profile_length/2,height])
+        power_supply_eye_on_deck();
+}
 // Preview tint only. Assign one transparent filament to the entire part in the slicer.
 // Temporary opaque red preview. Original clear tint is [0.60,0.93,1,0.38].
 power_supply_color = [1,0,0,1];
 
+function power_supply_frame_gap(height=power_supply_height) =
+    height-base_plate_roof_thickness()-jlink_frame_height();
+
 module power_supply_plate(height=power_supply_height, profile_length=power_supply_length,
-                          strip_bottom_z=tie_strip_bottom_z,
                           slide_clearance_x=dovetail_clearance_x(),
                           slide_clearance_z=dovetail_clearance_z()) {
-    // Solid walls and deck until the supply and its mounting points are measured.
-    color(power_supply_color)
-        upper_u_profile(height,profile_length,strip_bottom_z=strip_bottom_z,
-                        slide_clearance_x=slide_clearance_x,slide_clearance_z=slide_clearance_z);
+    assert(power_supply_frame_gap(height) > 0,
+           "The power supply deck must clear the top of the J-Link frame");
+    // Four blind insert bores enter the wall crowns from above.
+    assert(dps150_clamp_mount_x()==base_plate_wall_center_x());
+    assert(base_plate_wall_thickness()/2-dps150_clamp_insert_d()/2>=1.6,
+           "RX-M3x5.7 requires at least 1.6 mm plastic beside the bore");
+    assert(profile_length/2-dps150_clamp_mount_y()-dps150_clamp_insert_d()/2
+           >=base_plate_outer_corner_radius()+1.6,"Keep bores clear of rear rounding");
+    assert(dps150_clamp_insert_depth()>=dps150_clamp_insert_length()+1);
+    // The deck stays solid and forms the floor of the horizontal cable-tie tunnel.
+    color(power_supply_color) difference() {
+        union() {
+            upper_u_profile(height,profile_length,include_tie_strips=true,
+                            strip_bottom_z=jlink_tie_strip_bottom_z(slide_clearance_z=slide_clearance_z),
+                            slide_clearance_x=slide_clearance_x,slide_clearance_z=slide_clearance_z);
+            power_supply_eye_transform(height,profile_length);
+        }
+        for(side=[-1,1],y=[-dps150_clamp_mount_y(),dps150_clamp_mount_y()])
+            translate([side*dps150_clamp_mount_x(),y,height-dps150_clamp_insert_depth()])
+                cylinder(d=dps150_clamp_insert_d(),h=dps150_clamp_insert_depth()+0.02,$fn=64);
+    }
 }
 
-assert(export_mode == "print" || export_mode == "assembly" || export_mode == "tie_coupon",
+assert(export_mode == "print" || export_mode == "assembly" || export_mode == "tie_coupon" || export_mode == "insert_coupon",
        "Unsupported power supply export mode");
 if (export_mode == "assembly") power_supply_plate();
 // Square front face on the bed, with +Y growing along the print axis.
 if (export_mode == "print")
     translate([0,0,power_supply_length/2]) rotate([90,0,0]) power_supply_plate();
 if (export_mode == "tie_coupon")
-    color(power_supply_color) translate([0,upper_strip_thickness(),0]) rotate([90,0,0])
-        cable_tie_strip(length=25,thickness=upper_strip_thickness(),slot_count=1,
-                        attachment_width=upper_strip_attachment_width());
+    color(power_supply_color)
+        translate([0,power_supply_eye_width()-power_supply_tie_root(),0])
+            rotate([90,0,0]) union() {
+                translate([0,0,-base_plate_roof_thickness()])
+                    cube([power_supply_eye_length(),
+                          upper_strip_thickness()+power_supply_tie_overlap(),base_plate_roof_thickness()]);
+                power_supply_eye_on_deck();
+            }
+
+// Test the blind bore in the same orientation as the full bracket.
+if(export_mode == "insert_coupon")
+    translate([0,0,10]) rotate([90,0,0]) difference() {
+        translate([-base_plate_wall_thickness()/2,-10,0])
+            cube([base_plate_wall_thickness(),20,12]);
+        translate([0,0,12-dps150_clamp_insert_depth()])
+            cylinder(d=dps150_clamp_insert_d(),h=dps150_clamp_insert_depth()+0.02,$fn=64);
+    }

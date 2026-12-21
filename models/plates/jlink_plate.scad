@@ -23,6 +23,8 @@ tie_strip_attachment_width = upper_strip_attachment_width();
 
 function jlink_deck_z() = upper_profile_height();
 function jlink_profile_length() = upper_profile_length();
+function jlink_iqinterface_headroom() =
+    jlink_deck_z()-base_plate_roof_thickness()-iqinterface_rail_gap()-iqinterface_housing_size()[2];
 
 function m12_opening_size() =
     assert(m12_cable_diameter > 0 && m12_extra_z >= 0 && m12_extra_y > m12_extra_z,
@@ -31,6 +33,15 @@ function m12_opening_size() =
 
 // The compact coupon uses the unextended outline around the M12 slot.
 function m12_window_base_size() = m12_opening_size()+2*m12_window_width*[1,1];
+
+// Shared cable-tie height, measured from each bracket's lower contact plane.
+function jlink_tie_strip_bottom_z(port_z=iqinterface_rail_gap()+iqinterface_m12_z(),
+                                  usb_z=iqinterface_rail_gap()+iqinterface_usb_z(),
+                                  slide_clearance_z=dovetail_clearance_z()) =
+    let(groove_top=dovetail_height()+slide_clearance_z,
+        window_bottom=min(port_z-m12_window_base_size()[1]/2,
+                          usb_z-usb_slot_height/2-usb_window_width))
+    groove_top+(window_bottom-groove_top-tie_strip_thickness)/2;
 
 // Move only the rear semicircle to extend the window toward the RS-232 plug.
 module m12_profile(border=0,extension_y=0) {
@@ -169,7 +180,8 @@ module jlink_plate(height=jlink_deck_z(), profile_length=jlink_profile_length(),
     with_access_windows(part,master_center,minimum_wall,extension_y,usb_center)
         union() {
             difference() {
-                upper_u_profile(height,profile_length,strip_bottom_z=groove_top+strip_gap,
+                upper_u_profile(height,profile_length,
+                                strip_bottom_z=jlink_tie_strip_bottom_z(port_z,usb_z,slide_clearance_z),
                                 strip_thickness=tie_strip_thickness,attachment_width=tie_strip_attachment_width,
                                 include_tie_strips=include_tie_strips,minimum_wall=minimum_wall,
                                 slide_clearance_x=slide_clearance_x,slide_clearance_z=slide_clearance_z);

@@ -1,6 +1,6 @@
 # Devkit vise adapter
 
-A parametric OpenSCAD project for a 3D-printable, modular mounting system that holds firmware development equipment in a bench vise. The system is intended to keep an IO-Link interface, a debugger and a 24 V power supply together while preserving access to their connectors.
+A parametric OpenSCAD project for a 3D-printable, modular mounting system that holds firmware development equipment in a bench vise. The system is intended to keep an IO-Link interface, a debugger and a FNIRSI DPS-150 adjustable DC power supply together while preserving access to their connectors.
 
 ## Project concept
 
@@ -12,7 +12,7 @@ The planned equipment is:
 | --- | --- | --- |
 | IQ² Development iqInterface IO-Link Master/Device | DIN rail on the vise-mounted base plate | Housing measured; connectors and mounting need measurement |
 | SEGGER J-Link PLUS Classic | Transparent slide-in frame on two dovetail rails in the J-Link deck | The debugger front aligns with the deck front. Axial retention, fit and LED visibility are open. |
-| 24 V power supply | Transparent U-bracket with closed walls | Initial profile ready. Supply dimensions and attachment are pending. |
+| FNIRSI DPS-150 | Transparent U-bracket with closed walls | Scan-derived reference placed on deck; removable side clamps and blind insert bores designed, physical fit pending. |
 
 ## Initial device research
 
@@ -34,9 +34,9 @@ Sources: [SEGGER J-Link PLUS Classic shop listing](https://shop.segger.com/debug
 
 The supplied `J link debugger.step` is the dimensional source for the OpenSCAD reference. The case measures **102.5 × 53 × 27.5 mm** in the STEP. The transverse crown has a 102.0714 mm radius, with 2 mm shoulder blends, 1 mm end blends and 1 mm plan corners. The seam starts 9.5 mm above the base and is 1 mm high with a 0.5 mm inset. The model also uses the STEP connector recess dimensions. The shoulder-to-end corner transitions and connector internals are simplified, and the cable envelopes are layout estimates. The STEP is 2.5 mm longer and 0.5 mm taller than SEGGER's published envelope. Check the physical case before using the reference to size a close-fitting feature.
 
-### 24 V power supply
+### FNIRSI DPS-150 DC power supply
 
-The first bracket draft uses the J-Link profile dimensions. The make, model, size, mounting features, connectors and cooling requirements of the power supply have not yet been established. Verify connector access and ventilation against the actual unit before use.
+The power-supply bracket shares the J-Link bracket footprint. Its height is set by the clearance above the debugger frame. The FNIRSI DPS-150 has now been identified; see the scan-derived reference below. Its attachment and cooling clearances require physical verification. Verify connector access and ventilation against the actual unit before use.
 
 ## Design and printing approach
 
@@ -58,7 +58,7 @@ Before finalizing the assembly and its fit, establish:
 - iqInterface mounting features, exact connector positions and cable clearances.
 - Available space at the jaw end for sliding in the upper bracket, plus connector and cable access.
 - J-Link Classic case dimensions and profile, plus USB and target cable clearance.
-- The power supply model, dimensions, mounting arrangement and ventilation needs.
+- DPS-150 physical housing and switch dimensions, clamp clearance, insert fit, cable routing and ventilation needs.
 
 ## Current status
 
@@ -66,13 +66,15 @@ The iqInterface mounting plate is largely designed as a U-shaped fit prototype. 
 
 The outer rail pair on the J-Link deck guides the power-supply bracket. The inner rail pair guides the debugger frame. The dovetail joints await physical fit tests.
 
+The upper power-supply bracket now carries the scan-derived DPS-150 reference, two full-length removable side clamps, four blind M3 insert bores, two shared side cable-tie strips and a front cable-tie eye. The right clamp has a dedicated power-button opening; the left clamp is closed. OpenSCAD rendered the updated right clamp as a simple solid and generated the assembly previews. Physical fit, insert retention, button accessibility, display motion and cooling remain to be tested.
+
 OpenSCAD collision checks found no interference between the inner rails and the debugger frame at the seated position or at 5, 20 and 45 mm of withdrawal. The debugger insertion path cleared the frame and inner rails in the model. Fit on printed parts, cable access and axial retention still need physical checks.
 
 The full base and foot coupon have been rendered with OpenSCAD. The exported foot-coupon STL was checked as one connected closed mesh with no non-manifold edges. These digital checks do not verify physical fit, load capacity, bonding or support removal. The remaining fit, mounting, material and slicer checks are described below.
 
 ## Model organization and assembly
 
-Open [`assembly.scad`](assembly.scad) for the combined layout. The default view shows the vise, base, DIN rail, iqInterface, J-Link bracket, slide-in frame, debugger and power-supply bracket. Set `show_power_supply_plate = false` to hide the top bracket. Both upper brackets, frame and debugger move together with `stack_slide` toward the fixed jaw and `stack_lift` upward. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
+Open [`assembly.scad`](assembly.scad) for the combined layout. The default view shows the vise, base, DIN rail, iqInterface, J-Link bracket, slide-in frame, debugger, power-supply bracket, DPS-150, side clamps and fasteners. Set `show_power_supply_plate = false` to hide the top bracket and its clamping hardware, or `show_dps150 = false` to hide the device reference. Toggle `show_dps150_clamps` and `show_dps150_clamp_hardware` independently. Both upper brackets, frame, debugger and DPS-150 move together with `stack_slide` toward the fixed jaw and `stack_lift` upward. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
 
 ![Power-supply bracket and slide-in frame shown in red on the blue J-Link bracket](docs/power_supply_assembly.png)
 
@@ -83,7 +85,9 @@ Open [`assembly.scad`](assembly.scad) for the combined layout. The default view 
 - [`models/plates/base_plate.scad`](models/plates/base_plate.scad): preliminary base with the shared U-profile, four vise-slot inserts and the DIN-rail mounting holes.
 - [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): upper U-bracket with a continuous deck, two closed M12 slots, a rear-opening USB-B slot and two side strips for cable ties.
 - [`models/plates/jlink_frame.scad`](models/plates/jlink_frame.scad) models the open-bottom debugger frame and a short fit coupon.
-- [`models/plates/power_supply_plate.scad`](models/plates/power_supply_plate.scad): transparent single-material U-bracket with solid walls, two cable-tie strips and two lower dovetail grooves.
+- [`models/plates/power_supply_plate.scad`](models/plates/power_supply_plate.scad): transparent single-material U-bracket with solid walls, two side cable-tie strips, one front deck cable-tie eye, four blind M3 insert bores and two lower dovetail grooves.
+- [`models/dps150_reference.scad`](models/dps150_reference.scad): scan-derived DPS-150 housing with parametric folding display and schematic ports and power button.
+- [`models/plates/dps150_clamp.scad`](models/plates/dps150_clamp.scad): two full-length removable clamps, recessed M3 screws, rounded contact geometry and a right-only power-button slot. Separate print modes and a section fit coupon are included.
 
 Use the device references for layout and measure the actual equipment before committing to the mounting positions.
 
@@ -138,7 +142,7 @@ The [frame](models/plates/jlink_frame.scad) follows the straight sides, R2 shoul
 | Outer width × length × height | 73.8 × 50 × 36.02 mm across the reinforced feet |
 | Frame front relative to the deck front | 46.8 mm back |
 | Debugger extension beyond the deck rear | 5.7 mm with the front flush |
-| Clearance below the power-supply deck | 15.98 mm |
+| Clearance below the power-supply deck | 4.1 mm, matching the clearance above the iqInterface |
 
 The frame's rear face is flush with the rear edge of the blue deck. The frame and case rest on the deck at Z = 118 mm. The guide is open at both ends, so the flush position is set by aligning the front faces. The rails constrain sideways and upward motion of the frame. The frame and debugger can slide along Y. [Rear view with USB-B access](docs/jlink_frame_usb.png)
 
@@ -154,19 +158,58 @@ Use `export_mode="print"` for the full frame with the rear face on the bed and t
 
 ### Power supply bracket
 
-![Transparent power supply U-profile with solid walls and lower dovetail grooves](docs/power_supply_plate.png)
+![Power-supply U-profile shown in red with solid walls and lower dovetail grooves](docs/power_supply_plate.png)
 
-The bracket shares the J-Link deck center and sits flush with its front and rear edges. With the stack seated, its feet start at Z = 118 mm and the top reaches Z = 178 mm. The underside of the deck at Z = 170 mm clears the frame crown at Z = 154.02 mm by 15.98 mm.
+The bracket shares the J-Link deck center and sits flush with its front and rear edges. With the stack seated, its feet start at Z = 118 mm and the deck top reaches Z = 166.12 mm (the eye reaches Z = 170.62 mm). The deck underside is at Z = 158.12 mm, leaving **4.1 mm** above the frame crown at Z = 154.02 mm. This matches the nominal gap between the top of the iqInterface and the underside of the blue deck.
 
-The initial profile measures **120.3 × 96.8 × 60 mm** (X × Y × Z), or 131.3 mm wide across the strips. It shares the J-Link bracket's 11.6 mm walls, 8 mm deck, R5 inside transitions and R2 rear corners. Each 8 mm high strip starts 4.6 mm above the joint and has six openings. The deck and walls have no device cutouts. The two lower grooves engage the J-Link deck rails.
+The profile measures **120.3 × 96.8 × 48.12 mm** (X × Y × Z), or 131.3 mm wide across the side strips and 52.62 mm high including the eye. Its 40.12 mm internal height is the 36.02 mm frame height plus the 4.1 mm clearance. It shares the J-Link bracket's 11.6 mm walls, 8 mm deck, R5 inside transitions and R2 rear corners. Both side strips match the J-Link U-bracket below: the same shared profile, bottom at 4.6 mm above the local bracket joint, 8 mm high, 5.5 mm outward projection and six half-oval 3.5 × 12 mm openings per strip. A single 18 × 8.5 mm segment of the narrow strip is placed on the front edge, centered at X = 9.25 mm between the modeled right banana terminal and knob recess. The eye is tipped 90 degrees from the previous upright orientation: it rises 4.5 mm above the deck, and the 12 mm wide × 2.5 mm high half-oval tunnel runs horizontally along Y with its straight edge resting on the deck. The solid deck forms the tunnel floor; there is no through-hole in the deck. Its 4 mm root embeds in the roof. The 18 × 8.5 mm footprint remains within the original deck edge, preserving the front-face print orientation. The eye is 4.4 mm forward of the nominal housing front. Check actual terminal, cable and knob clearances before printing. The two lower grooves engage the outer J-Link deck rails.
 
 Set `power_supply_slide = 38` in `assembly.scad` to withdraw only the transparent bracket by 38 mm toward the fixed jaw. Zero seats it flush.
 
 ![Power supply bracket partly withdrawn along the two J-Link deck rails](docs/power_supply_slide.png)
 
-Assign **one transparent filament** to the entire bracket in Bambu Studio, including the deck, walls, tie strips and groove flanks. Use the same filament for the fit coupons. The OpenSCAD preview temporarily uses solid red. Check light transmission on a printed sample at full wall thickness. Transparent PETG is a trial option pending material selection.
+Assign **one transparent filament** to the entire bracket in Bambu Studio, including the deck, walls, tie strips, tie eye and groove flanks. Use the same filament for the fit coupons. The OpenSCAD preview temporarily uses solid red. Check light transmission on a printed sample at full wall thickness. Transparent PETG is a trial option pending material selection.
 
 Use `export_mode="assembly"` for the upright part or `"print"` for the square front face on the bed with +Y upward. Start with the X2D PETG coupon settings above and `Enable support` off. Inspect the first layer, groove flanks, rounded tie openings and rear corners in `Preview`. Test `"tie_coupon"` with the intended ties and use the dovetail coupons below to check sliding fit. The physical supply fit and retention remain unverified.
+
+### FNIRSI DPS-150 reference and placement
+
+![DPS-150 centered on the upper U-bracket](docs/dps150_assembly.png)
+
+[Parametric reference](models/dps150_reference.scad) reconstructed from the user scans `Fused_dsp_150_closed_display2.stl` and `Fused_dps_150_open_display.stl`. The open scan captures the upper bevel and panel; the closed scan corroborates the body width but is incomplete at the front. The raw scans remain in the user's scan directory and are not dependencies of the SCAD model.
+
+| Parameter | Scan-derived fit |
+| --- | ---: |
+| Housing width / depth (without terminals) | 107.0 / 71.0 mm |
+| Housing height / nominal plan corner radius | 25.0 / 8.0 mm |
+| Display width / length / thickness | 83.5 / 50.5 / 5.0 mm |
+| Hinge center from front / housing base | 17.0 / 23.5 mm |
+| Open scan angle | approximately 63.4 degrees |
+
+The independently oriented scan projections give an approximately 107 mm wide shell, a 71 mm depth between the front and back faces, and a rounded upper transition. The side profile is fitted using a sequence of section offsets, not a generic 45-degree chamfer. The same taper on the other edges, plan radii, recess and hinge fitting are approximations; the lower bevel is deliberately omitted. The reflective banana terminals, control details, screen graphics and rubber feet are not accurately captured (feet omitted). Verify fit-critical surfaces, hinge location and clearance on the physical supply before finalizing clamps.
+
+The assembly centers the reference **housing** in X and Y on the upper U-profile, with the base at the deck top. The nominal housing gaps are 6.65 mm per side and 12.9 mm at the front and rear. The banana terminals are excluded from centering. The reference moves with `power_supply_slide`, `stack_slide` and `stack_lift`. Set `display_angle` to 0 for closed, 63.4 for the scan pose or 90 for fully open. Set `show_dps150_display_sweep = true` to preview a padded movement envelope for checking the side clamps. The two removable clamps described below have been designed; physical fit remains unverified.
+
+### DPS-150 removable side clamps
+
+![DPS-150 side clamps and M3 fasteners](docs/dps150_clamps.png)
+
+[Clamp source](models/plates/dps150_clamp.scad) — one continuous removable clamp per side over the entire 96.8 mm bracket length. Its outer plan contour uses the shared U-bracket outline with square front corners and R2 rear corners. The clamp follows the scan-derived upper housing shoulder with 0.35 mm lateral and vertical nominal clearance. The exposed upper outer shoulder is rounded R5, matching the shared U-bracket inner transition radius; the fitted inner shoulder is unchanged. Two 6.5 mm diameter access recesses allow the unchanged M3 screws to be installed from the top onto the original 4 mm bearing floors. The surrounding feet are 7.5 mm high, so the 3 mm socket heads sit 0.5 mm below their top surfaces. The lower rail ends have a continuous concave R8.35 mm relief following the nominal R8 housing corners with 0.35 mm clearance, tangent to the straight side rail. The rounded stops constrain longitudinal movement. Tighten the screws against the bracket, not against the electronics housing. The clamp lip stays at X = 45 mm or further from center, clear of the nominal 0–90° padded display movement envelope. A 38 × 18 mm horizontal capsule in the right clamp gives finger access to the side power button, centered 4.5 mm behind the deck center and 12 mm above the deck. The left clamp remains closed. The button marker location is estimated from the photo; verify actual housing fit, power access, hinge motion and cooling before use.
+
+| Parameter | Value |
+| --- | ---: |
+| Clamp overall length along Y | 96.8 mm |
+| Clamp upright height / raised foot height / screw-bearing floor | 28.8 / 7.5 / 4 mm |
+| Screw axes | X = ±54.35 mm, Y = ±42 mm from deck center |
+| Screw spacing per clamp | 84 mm |
+| Screw clearance holes / head access recesses | 3.4 / 6.5 mm |
+| Threaded inserts | 4 × ruthex RX-M3x5.7 |
+| Blind insert bores from the upper wall face | 4.0 mm diameter × 7.0 mm depth |
+| Proposed fasteners | 4 × M3 × 10 mm socket head screws |
+
+The screw axes sit on the wall centerlines, leaving 3.8 mm of nominal radial plastic beside each bore. The nominal horizontal clearance between the clamps and the padded display sweep is at least 2.7 mm. Insert depth exceeds the 5.7 mm insert length by 1.3 mm; the 10 mm screw reaches 6 mm below the clamp foot. Based on the [ruthex RX series datasheet](https://www.igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf), verify the exact insert type before installation. The screws and inserts in the assembly are schematic preview geometry, not printed components.
+
+In the clamp file use `export_mode="print"` or `"right"` for the right clamp with the power-button opening, `"left"` for the mirrored closed clamp, `"pair"` for both distinct printable clamps, `"section_coupon"` for a shoulder-fit sample. The clamps print on their flat outer faces. In the power supply bracket use `export_mode="insert_coupon"` to test the blind hole with the selected filament and X2D orientation. Inspect the screw holes and the hook profile in Bambu Studio `Preview`, check screw engagement without bottoming and test retention before full assembly. Four screws, four inserts and two clamps are required. The cable-tie strips and front eye remain unchanged.
 
 ### Sliding dovetail joints
 
