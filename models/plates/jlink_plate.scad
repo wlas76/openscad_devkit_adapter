@@ -2,6 +2,7 @@
 // Assembly origin: center of the lower roof at the wall contact plane.
 use <base_plate.scad>
 use <stack_dovetail.scad>
+use <jlink_frame.scad>
 use <../iqinterface_reference.scad>
 
 export_mode = "print";
@@ -174,17 +175,19 @@ module jlink_plate(height=jlink_deck_z(), profile_length=jlink_profile_length(),
                                 slide_clearance_x=slide_clearance_x,slide_clearance_z=slide_clearance_z);
                 translate(device_center) m12_cutout();
             }
-            // The power supply bracket seats on the deck, with the rails inside its grooves.
-            translate([0,0,height])
+            // The outer rails guide the supply bracket. The inner rails guide the debugger frame.
+            translate([0,0,height]) {
                 stack_dovetail_rails(-profile_length/2,profile_length/2,
                                      base_plate_wall_center_x(),base_plate_wall_thickness(),
                                      base_plate_outer_corner_radius());
+                jlink_frame_deck_rails(profile_length);
+            }
         }
 }
 
 assert(export_mode == "print" || export_mode == "assembly" ||
        export_mode == "m12_coupon" || export_mode == "usb_coupon" ||
-       export_mode == "tie_coupon", "Unsupported export_mode");
+       export_mode == "tie_coupon" || export_mode == "frame_rail_coupon", "Unsupported export_mode");
 if (export_mode == "assembly") jlink_plate();
 // The square front face goes on the build plate and positive assembly Y grows upward.
 if (export_mode == "print")
@@ -193,6 +196,15 @@ if (export_mode == "tie_coupon")
     translate([0,tie_strip_thickness,0]) rotate([90,0,0])
         cable_tie_strip(length=25,thickness=tie_strip_thickness,slot_count=1,
                         attachment_width=tie_strip_attachment_width);
+if (export_mode == "frame_rail_coupon") {
+    length = 18;
+    width = jlink_frame_width();
+    thickness = base_plate_roof_thickness();
+    translate([0,0,length/2]) rotate([90,0,0]) {
+        translate([-width/2,-length/2,-thickness]) cube([width,length,thickness]);
+        jlink_frame_deck_rails(length,length);
+    }
+}
 if (export_mode == "m12_coupon") {
     rim = 4;
     size = m12_window_base_size() + [2*rim,2*rim];

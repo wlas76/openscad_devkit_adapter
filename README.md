@@ -11,7 +11,7 @@ The planned equipment is:
 | Equipment | Planned mounting | Status |
 | --- | --- | --- |
 | IQ² Development iqInterface IO-Link Master/Device | DIN rail on the vise-mounted base plate | Housing measured; connectors and mounting need measurement |
-| SEGGER J-Link PLUS Classic | Upper U-bracket with a continuous deck | Retention method pending. Plug access and case fit need physical checks. |
+| SEGGER J-Link PLUS Classic | Transparent slide-in frame on two dovetail rails in the J-Link deck | The debugger front aligns with the deck front. Axial retention, fit and LED visibility are open. |
 | 24 V power supply | Transparent U-bracket with closed walls | Initial profile ready. Supply dimensions and attachment are pending. |
 
 ## Initial device research
@@ -64,15 +64,17 @@ Before finalizing the assembly and its fit, establish:
 
 The iqInterface mounting plate is largely designed as a U-shaped fit prototype. It includes the four vise-slot feet, the recessed front area, DIN-rail mounting holes and cable-tie strips. The schematic vise, rail and iqInterface references are assembled for layout. The first printed foot coupon was too loose in the vise for bonding. The tighter revision awaits a fit test and slicer validation of the full plate.
 
-The power-supply bracket slides onto two rails on the J-Link deck. Both dovetail joints await physical fit tests.
+The outer rail pair on the J-Link deck guides the power-supply bracket. The inner rail pair guides the debugger frame. The dovetail joints await physical fit tests.
+
+OpenSCAD collision checks found no interference between the inner rails and the debugger frame at the seated position or at 5, 20 and 45 mm of withdrawal. The debugger insertion path cleared the frame and inner rails in the model. Fit on printed parts, cable access and axial retention still need physical checks.
 
 The full base and foot coupon have been rendered with OpenSCAD. The exported foot-coupon STL was checked as one connected closed mesh with no non-manifold edges. These digital checks do not verify physical fit, load capacity, bonding or support removal. The remaining fit, mounting, material and slicer checks are described below.
 
 ## Model organization and assembly
 
-Open [`assembly.scad`](assembly.scad) for the combined layout. The default view shows the vise, base, DIN rail, iqInterface, J-Link bracket, debugger and power-supply bracket. Set `show_power_supply_plate = false` to hide the top bracket. Both upper brackets and the debugger move together with `stack_slide` toward the fixed jaw and `stack_lift` upward. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
+Open [`assembly.scad`](assembly.scad) for the combined layout. The default view shows the vise, base, DIN rail, iqInterface, J-Link bracket, slide-in frame, debugger and power-supply bracket. Set `show_power_supply_plate = false` to hide the top bracket. Both upper brackets, frame and debugger move together with `stack_slide` toward the fixed jaw and `stack_lift` upward. Coordinates are in millimeters, with X along the jaws, Y along the spindle and Z vertical.
 
-![Transparent power-supply bracket on the blue J-Link bracket](docs/power_supply_assembly.png)
+![Power-supply bracket and slide-in frame shown in red on the blue J-Link bracket](docs/power_supply_assembly.png)
 
 - [`models/vise_reference.scad`](models/vise_reference.scad): schematic vise reference; its geometry and assumptions are described below.
 - [`models/jlink_reference.scad`](models/jlink_reference.scad): a 102.5 × 53 × 27.5 mm J-Link PLUS Classic reference with the STEP-derived crown and connector recesses and optional plug and cable exit envelopes. Its origin is at the center of the underside and its length runs along Y.
@@ -80,15 +82,18 @@ Open [`assembly.scad`](assembly.scad) for the combined layout. The default view 
 - [`models/iqinterface_reference.scad`](models/iqinterface_reference.scad): a schematic housing and connector markers using the user-measured 125 × 70 × 40 mm housing dimensions. The origin is at the center of the underside; length runs along local Y and width along local X. Connector details and rail mounting remain provisional.
 - [`models/plates/base_plate.scad`](models/plates/base_plate.scad): preliminary base with the shared U-profile, four vise-slot inserts and the DIN-rail mounting holes.
 - [`models/plates/jlink_plate.scad`](models/plates/jlink_plate.scad): upper U-bracket with a continuous deck, two closed M12 slots, a rear-opening USB-B slot and two side strips for cable ties.
+- [`models/plates/jlink_frame.scad`](models/plates/jlink_frame.scad) models the open-bottom debugger frame and a short fit coupon.
 - [`models/plates/power_supply_plate.scad`](models/plates/power_supply_plate.scad): transparent single-material U-bracket with solid walls, two cable-tie strips and two lower dovetail grooves.
 
 Use the device references for layout and measure the actual equipment before committing to the mounting positions.
 
 ### J-Link upper bracket
 
-**Two-material print** · [Bambu Studio project](output/print/jlink_2material.3mf) · [Print guide, material assignments and fit coupons](docs/jlink_print.md)
+**Current two-material print with inner rails** · [Bambu Studio project](output/print/jlink_2material.3mf) · [Print guide, material assignments and fit coupons](docs/jlink_print.md)
 
-For a single-material print, use the [complete bracket STL](output/print/jlink_plate.stl) alone. For manual two-material import, select the [body](output/print/jlink_body.stl) and [windows](output/print/jlink_windows.stl) together as parts of one object.
+The project loads the bracket as one object with an opaque PETG body and two clear PETG regions. Bambu Studio 02.09.02.65 sliced it without warnings using the X2D profile, two standard 0.4 mm nozzles, 0.20 mm layers and supports disabled. The estimate with the prime tower is **7 h 45 min** and **109.9 g opaque PETG + 47.5 g clear PETG**.
+
+The [complete STL](output/print/jlink_plate.stl) and the separate [body STL](output/print/jlink_body.stl) represent the earlier revision without inner rails. Use the current 3MF project for the slide-in frame connection.
 
 ![Seated brackets with matching rear corner radii](docs/dovetail_assembly.png)
 
@@ -106,7 +111,7 @@ The USB-B cable enters through a separate **open-ended slot** in the Device wall
 
 For the bracket and port coupons, `material_part="both"` previews both materials. Use `"body"` and `"windows"` separately for a two-material print. On the full bracket, `"windows"` contains the Master window and the USB rim. Import both parts together in Bambu Studio as one object, preserving their common origin. Assign opaque PETG to the body and compatible transparent PETG to the clear regions for the first trial. Keep the clear regions at their modeled heights and print them with the body.
 
-The continuous 8 mm deck carries two 3 mm high rails along its outer edges. The deck surface sits 60 mm above the joint and the rail tops reach 63 mm. Both rails belong to the opaque body. Inspect the first layers at the tapered tips in the +Y print orientation. The J-Link is shown for layout only. Its retention method is still open.
+The continuous 8 mm deck carries two 3 mm high rails along its outer edges. The deck surface sits 60 mm above the joint and the rail tops reach 63 mm. Both rails belong to the opaque body. Inspect the first layers at the tapered tips in the +Y print orientation. The [slide-in J-Link frame](#j-link-slide-in-frame) sits between the rails as a separate part.
 
 The two cable-tie strips below the windows use the same `cable_tie_strip` geometry as the base. Each strip runs the full 96.8 mm wall length, projects 5.5 mm outward and has six half-oval openings measuring up to 3.5 × 12 mm. The overall width across the strips is 131.3 mm. The strips sit 4.6 to 12.6 mm above the lower roof, leaving 1.3 mm above the groove tops and 1.3 mm below the clear regions. [Upper bracket with side strips](docs/jlink_side_strips.png)
 
@@ -118,11 +123,40 @@ Use `export_mode="m12_coupon"` to test both cable ends in the same print orienta
 
 Use `export_mode="usb_coupon"` for a short section of the rear wall with the slot opening upward. In `Preview`, check the two clear arms, the R2 corner and the material boundary with supports off. Test insertion and removal with the actual USB-B cable, including finger clearance. Recheck both coupons after changes to the shared slot dimensions. Adjust `usb_window_width` independently for the transparent border. Check the bond and visibility through the rim.
 
+### J-Link slide-in frame
+
+Slide the unplugged debugger **USB-B end first** through the front opening at the fixed jaw, along +Y toward the spindle. The debugger slides directly on the blue deck, and a 1 mm chamfer guides it into the U-bracket. Align the 20-pin connector face with the front edge of the blue deck. The rear opening lets the case extend past the frame and leaves the USB-B connector accessible. Disconnect both cables before pulling the debugger out toward the jaw.
+
+![Debugger front aligned with the blue deck in the red open-bottom frame](docs/jlink_frame.png)
+
+The [frame](models/plates/jlink_frame.scad) follows the straight sides, R2 shoulders and R102.0714 crown of the [debugger reference](models/jlink_reference.scad). Its constant section clears the recessed case seam and rounded ends throughout insertion. The bottom is open, bringing the frame feet and case underside to the same elevation. The initial `case_clearance` is **0.4 mm per side and above the crown**.
+
+| Dimension | Nominal value |
+| --- | --- |
+| Side walls and crown | 8.12 mm, 70% of the 11.6 mm U-bracket wall thickness |
+| Guide width × height at center | 53.8 × 27.9 mm |
+| Outer width × length × height | 73.8 × 50 × 36.02 mm across the reinforced feet |
+| Frame front relative to the deck front | 46.8 mm back |
+| Debugger extension beyond the deck rear | 5.7 mm with the front flush |
+| Clearance below the power-supply deck | 15.98 mm |
+
+The frame's rear face is flush with the rear edge of the blue deck. The frame and case rest on the deck at Z = 118 mm. The guide is open at both ends, so the flush position is set by aligning the front faces. The rails constrain sideways and upward motion of the frame. The frame and debugger can slide along Y. [Rear view with USB-B access](docs/jlink_frame_usb.png)
+
+Slide the empty frame from the fixed jaw toward the spindle onto the two inner dovetail rails, then insert the debugger. The inner rails span the rear 50 mm of the deck at X = ±31.9 mm. They use the shared 3 mm high profile with 0.30 mm clearance per flank and above each head. The frame feet widen outward to 10 mm, leaving 2.1 mm beside each flank along the straight guide. The 45° rise at the rail tips supports printing the blue bracket front-end down.
+
+![Debugger frame partially withdrawn from its inner dovetail rails](docs/jlink_frame_rails.png)
+
+In `assembly.scad`, the default `jlink_withdrawal = 0` aligns the debugger with the deck front. Set `show_power_supply_plate = false` for the exposed view. To inspect the inner rails, hide the debugger with `show_jlink = false` and withdraw the frame with `jlink_frame_slide = 29`. In the separate frame file, `export_mode="preview"` shows the debugger at the selected `withdrawal`.
+
+Use one transparent filament throughout for LED visibility. Start with clear PETG, a 0.4 mm nozzle, `Generic PETG @BBL X2D 0.4 nozzle` and `0.20mm Standard @BBL X2D`. Pair the 16 mm frame `export_mode="coupon"` with `export_mode="frame_rail_coupon"` in the blue bracket file. Print the pair in the intended materials and check both grooves for binding, lift and play. Tune `slide_clearance_x` and `slide_clearance_z` for the grooves. Check the case fit and LED visibility separately. Changing `case_clearance` also changes the position of the rail pair, so regenerate both parts with the new setting.
+
+Use `export_mode="print"` for the full frame with the rear face on the bed and the entry facing up. This orientation keeps the curved roof vertical during printing. Start with `Enable support` off. Inspect the first-layer opening, continuous inner perimeters and the final 45° chamfer relative to the bed in Bambu Studio `Preview`. Verify full travel, plug clearance, LED visibility with the top bracket installed and the gap under its deck. The frame and power-supply bracket temporarily use solid red in OpenSCAD for visual separation.
+
 ### Power supply bracket
 
 ![Transparent power supply U-profile with solid walls and lower dovetail grooves](docs/power_supply_plate.png)
 
-The bracket shares the J-Link deck center and sits flush with its front and rear edges. With the stack seated, its feet start at Z = 118 mm and the top reaches Z = 178 mm. The 52 mm internal height leaves 24.5 mm above the 27.5 mm J-Link reference.
+The bracket shares the J-Link deck center and sits flush with its front and rear edges. With the stack seated, its feet start at Z = 118 mm and the top reaches Z = 178 mm. The underside of the deck at Z = 170 mm clears the frame crown at Z = 154.02 mm by 15.98 mm.
 
 The initial profile measures **120.3 × 96.8 × 60 mm** (X × Y × Z), or 131.3 mm wide across the strips. It shares the J-Link bracket's 11.6 mm walls, 8 mm deck, R5 inside transitions and R2 rear corners. Each 8 mm high strip starts 4.6 mm above the joint and has six openings. The deck and walls have no device cutouts. The two lower grooves engage the J-Link deck rails.
 
@@ -130,7 +164,7 @@ Set `power_supply_slide = 38` in `assembly.scad` to withdraw only the transparen
 
 ![Power supply bracket partly withdrawn along the two J-Link deck rails](docs/power_supply_slide.png)
 
-Assign **one transparent filament** to the entire bracket in Bambu Studio, including the deck, walls, tie strips and groove flanks. Use the same filament for the fit coupons. The light blue tint in OpenSCAD illustrates transparency. Check actual visibility on a printed sample at full wall thickness. Transparent PETG is a trial option pending material selection.
+Assign **one transparent filament** to the entire bracket in Bambu Studio, including the deck, walls, tie strips and groove flanks. Use the same filament for the fit coupons. The OpenSCAD preview temporarily uses solid red. Check light transmission on a printed sample at full wall thickness. Transparent PETG is a trial option pending material selection.
 
 Use `export_mode="assembly"` for the upright part or `"print"` for the square front face on the bed with +Y upward. Start with the X2D PETG coupon settings above and `Enable support` off. Inspect the first layer, groove flanks, rounded tie openings and rear corners in `Preview`. Test `"tie_coupon"` with the intended ties and use the dovetail coupons below to check sliding fit. The physical supply fit and retention remain unverified.
 
@@ -147,6 +181,8 @@ Start with the upper bracket in front of the fixed jaw. Align the rear groove op
 The rail and groove profiles grow along the print axis in the default end-on orientations. Print both 28 mm coupons first in the intended material. The Bambu Lab X2D starting point is PETG with a 0.4 mm nozzle, `Generic PETG @BBL X2D 0.4 nozzle` and `0.20mm Standard @BBL X2D`. In Bambu Studio `Preview`, inspect the first layers at the rail ends and groove mouths and the continuity of the groove walls. Keep support contacts off the sliding faces. Test both tracks together and check for binding and play. Tune `slide_clearance_x` and `slide_clearance_z` on the upper coupon, then set the matching defaults in `stack_dovetail.scad` before printing the full parts. The short coupon checks the profile and spacing. Full-length straightness and fit need a separate check. [Coupon source](models/plates/stack_dovetail_coupon.scad) · [Lower coupon STL](output/fit/dovetail_coupon_lower.stl) · [Upper coupon STL](output/fit/dovetail_coupon_upper.stl)
 
 ### iqInterface reference
+
+The modeled iqInterface has **13.55 mm side clearance** per side at the housing, **8.55 mm** at the modeled M12 connector tips and **4.1 mm** above the housing. The housing projects **28.2 mm** past the rear of the blue bracket. The six dimensioned views show the iqInterface installation and connector access on the deck revision before the inner rails. Port locations and clearance around mating plugs still need a physical check. [Dimensioned assembly drawing](docs/iqinterface_bracket_dimensions.png)
 
 The measured 125 × 70 × 40 mm housing is shown with its long axis perpendicular to the rail and rotated 180 degrees about the vertical axis from the reference file's default orientation. Its front short edge is aligned with the front edge of the U-profile top; its rear end projects 28.2 mm beyond the back of the U-profile. The rail center is positioned 35 mm along Y from the M12 Master socket center, toward the middle of the housing, according to the user's measurement. The housing center is consequently 3.5 mm behind the rail center. The user measured 7.9 mm from the rail's flat mounting surface to the housing back. The reference places the back at that height; with the nominal 7.5 mm rail height, this leaves a 0.4 mm gap above its outermost lips. The actual DIN-rail adapter and its engagement are not modeled, and connector locations remain provisional. Do not use this schematic to establish clearances or attachment. Check connector access, cable bends and the vise handle after measurement.
 

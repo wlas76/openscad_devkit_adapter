@@ -6,11 +6,15 @@ use <models/jlink_reference.scad>
 use <models/din_rail_reference.scad>
 use <models/plates/base_plate.scad>
 use <models/plates/jlink_plate.scad>
+use <models/plates/jlink_frame.scad>
 use <models/plates/power_supply_plate.scad>
 
 show_vise = true;
 show_iqinterface = true; // Schematic ports and unverified rail mounting.
 show_jlink = true;
+show_jlink_frame = true;
+jlink_withdrawal = 0; // Pull only the debugger toward the fixed jaw.
+jlink_frame_slide = 0; // Withdraw only the frame from its inner rails.
 show_base_plate = true; // Preliminary fit prototype.
 show_jlink_plate = true;
 show_power_supply_plate = true;
@@ -35,13 +39,20 @@ iqinterface_position = [rail_position[0], profile_front_y+iqinterface_size[0]/2,
 jlink_plate_position = stack_position + [0,-stack_slide,stack_lift];
 jlink_deck_position = jlink_plate_position + [0,0,jlink_deck_z()];
 power_supply_position = jlink_deck_position + [0,-power_supply_slide,0];
-// Align the jaw-side housing face with the front edge of the lower roof.
-jlink_position = jlink_deck_position + [0,(jlink_classic_size()[0]-jlink_profile_length())/2,0];
+// Seat the frame flush with the rear of the blue deck.
+jlink_frame_position = jlink_deck_position + [0,jlink_profile_length()/2,0];
+jlink_position = jlink_frame_position + [0,jlink_frame_case_y(jlink_profile_length())-jlink_withdrawal,0];
 jlink_rotation = [0, 0, 180];
 
 assert(stack_lift >= 0, "Stack lift must be nonnegative");
 assert(stack_slide >= 0, "Stack slide must be nonnegative");
 assert(power_supply_slide >= 0, "Power supply slide must be nonnegative");
+assert(jlink_withdrawal >= 0, "Debugger withdrawal must be nonnegative");
+assert(jlink_frame_slide >= 0, "Debugger frame slide must be nonnegative");
+assert(jlink_frame_height() < upper_profile_height()-base_plate_roof_thickness(),
+       "The debugger frame must clear the underside of the power supply deck");
+assert(jlink_frame_width()/2 < base_plate_wall_center_x()-base_plate_wall_thickness()/2
+       -base_plate_inner_transition_radius(), "Keep the debugger frame clear of the upper wall fillets");
 
 if (show_vise) vise_reference();
 if (show_iqinterface)
@@ -51,6 +62,8 @@ if (show_iqinterface)
 if (show_jlink)
     translate(jlink_position) rotate(jlink_rotation)
         jlink_reference(show_cable_clearance=show_jlink_cable_clearance);
+if (show_jlink_frame)
+    translate(jlink_frame_position + [0,-jlink_frame_slide,0]) jlink_frame();
 if (show_base_plate)
     color("#d89042") base_plate(rail_hole_y=rail_position[1]);
 if (show_jlink_plate)

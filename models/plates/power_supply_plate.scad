@@ -8,7 +8,8 @@ power_supply_height = upper_profile_height();
 power_supply_length = upper_profile_length();
 tie_strip_bottom_z = upper_strip_bottom_z();
 // Preview tint only. Assign one transparent filament to the entire part in the slicer.
-power_supply_color = [0.60,0.93,1,0.38];
+// Temporary opaque red preview. Original clear tint is [0.60,0.93,1,0.38].
+power_supply_color = [1,0,0,1];
 
 module power_supply_plate(height=power_supply_height, profile_length=power_supply_length,
                           strip_bottom_z=tie_strip_bottom_z,

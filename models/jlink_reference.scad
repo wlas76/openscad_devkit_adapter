@@ -1,12 +1,36 @@
 // J-Link PLUS Classic layout reference dimensioned from the supplied STEP.
 // Origin: center of underside; length along Y; USB-B at the negative Y end.
 function jlink_classic_size() = [102.5,53,27.5];
+function jlink_crown_radius() = 102.071428571432;
+function jlink_shoulder_radius() = 2;
+
+// Maximum sliding envelope in X/Z, shared by the case and its sleeve.
+// The recessed seam and the rounded ends are inside this section.
+module jlink_case_section(width=jlink_classic_size()[1], height=jlink_classic_size()[2],
+                          roof_radius=jlink_crown_radius(), edge=jlink_shoulder_radius()) {
+    half_span = width/2-edge;
+    radius = roof_radius-edge;
+    axis_z = height-roof_radius;
+    segments = 64;
+    assert(edge > 0 && half_span > 0 && radius > half_span);
+    assert(axis_z+sqrt(radius*radius-half_span*half_span) > edge);
+    intersection() {
+        translate([-width/2,0]) square([width,height]);
+        offset(r=edge, $fn=64)
+            polygon(concat(
+                [[-half_span,-edge],[half_span,-edge]],
+                [for (i = [0:segments])
+                    let(x = half_span*(1-2*i/segments))
+                    [x,axis_z+sqrt(radius*radius-x*x)]]
+            ));
+    }
+}
 
 module jlink_reference(length=jlink_classic_size()[0], width=jlink_classic_size()[1],
                        height=jlink_classic_size()[2], corner_radius=1,
                        show_cable_clearance=false, cable_reach=[35,45],
-                       crown_sample_x=undef, crown_drop=undef, profile_edge_radius=2,
-                       crown_radius=102.071428571432, crown_end_radius=1,
+                       crown_sample_x=undef, crown_drop=undef, profile_edge_radius=jlink_shoulder_radius(),
+                       crown_radius=jlink_crown_radius(), crown_end_radius=1,
                        seam_base=9.5, seam_height=1, seam_inset=0.5) {
     // The STEP connector mouths share the top of the case seam.
     usb_port = [12.2,12.2];
@@ -34,7 +58,6 @@ module jlink_reference(length=jlink_classic_size()[0], width=jlink_classic_size(
     port_half_width = max(usb_port[0],target_port[0])/2;
     usb_rim_base = port_base+(usb_port[1]-usb_rim)/2;
     usb_opening_base = (usb_rim-usb_opening)/2;
-    arc_segments = 64;
 
     assert(corner_radius > seam_inset && seam_inset > 0 && seam_base > 0 && seam_height > 0,
            "The seam must fit within the case corners");
@@ -76,13 +99,7 @@ module jlink_reference(length=jlink_classic_size()[0], width=jlink_classic_size(
         intersection() {
             linear_extrude(height=height) footprint();
             rotate([90,0,0]) linear_extrude(height=length, center=true)
-                offset(r=profile_edge_radius, $fn=64)
-                    polygon(concat(
-                        [[-core_half_width,-profile_edge_radius],[core_half_width,-profile_edge_radius]],
-                        [for (i = [0:arc_segments])
-                            let(x = core_half_width*(1-2*i/arc_segments))
-                            [x,roof_axis_z+sqrt(core_radius*core_radius-x*x)]]
-                    ));
+                jlink_case_section(width,height,roof_radius,profile_edge_radius);
             crown_end_limit();
         }
         translate([0,0,seam_base]) linear_extrude(height=seam_height)
